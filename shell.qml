@@ -114,7 +114,7 @@ ShellRoot {
                 shell.popup === "wallpaper" ? 706 : shell.popup === "launcher" ? 540 : shell.popup === "assistant" ? 560
                 : shell.popup === "network" ? 390 : 326))
             implicitHeight: {
-                const heights = { launcher: 356, dashboard: 326, session: 290, wallpaper: 496, network: 475, assistant: 620 }
+                const heights = { launcher: 470, dashboard: 326, session: 290, wallpaper: 496, network: 475, assistant: 620 }
                 return Math.max(1, Math.min(shell.screen?.height - 60 || 200, heights[shell.popup] ?? 200))
             }
             body: {
@@ -130,6 +130,7 @@ ShellRoot {
         LauncherPanel {
             apps: applicationService
             theme: shellTheme
+            ui: shell
             onLaunched: shell.popup = ""
         }
     }

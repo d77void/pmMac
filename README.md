@@ -65,7 +65,7 @@ pmmac run --daemonize
 ## Use pmMac
 
 - **Dock**. Click an app to launch or focus it. Click it again while focused to hide its windows, then click once more to bring them back. Right-click to pick a window or pin or unpin the app.
-- **Search**. Type an app name and press Enter to launch it. Use the arrow keys to move between results and Escape to close the panel.
+- **Search**. Works like Spotlight. Type to find apps, files and folders in your home folder, and pmMac actions such as Lock screen, Network, or Wallpaper. Type a calculation such as `2*17+3`, `15% * 80`, or `sqrt(2)` to see the result, and press Enter to copy it. Use the arrow keys to move between results, Enter to open, and Escape to close the panel. File search uses `fd` when it is installed, and `find` otherwise.
 - **Control Center**. Adjust volume and brightness, open **Network** to connect to Wi-Fi, or click **Battery** to cycle through the available power modes. The top bar shows the battery percentage and charging state.
 - **Wallpaper**. Open the wallpaper picker and choose an image. It starts in `~/Wallpaper`. The color intensity slider controls how much the wallpaper colors tint the shell.
 - **Clock**. Click the date or time in the top bar to switch between 24-hour and 12-hour formats. pmMac remembers your choice.
