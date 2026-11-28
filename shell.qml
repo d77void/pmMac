@@ -45,6 +45,8 @@ ShellRoot {
     function setPopup(name): void {
         if (name && launchpadOpen)
             setLaunchpad(false)
+        if (name === "notifications")
+            notificationService.markRead()
         if (name && dockLoader.item)
             dockLoader.item.selectedGroup = ""
         popup = name
@@ -78,6 +80,7 @@ ShellRoot {
     Applications { id: applicationService; settings: shellSettings; windows: niriService.windows }
     Controls { id: controlService }
     Assistant { id: assistantService }
+    Notifications { id: notificationService }
     Wallpaper { id: wallpaperService }
 
     Loader {
@@ -106,6 +109,7 @@ ShellRoot {
             screen: shell.screen
             controls: controlService
             assistant: assistantService
+            notifications: notificationService
             ui: shell
             theme: shellTheme
             applicationName: shell.applicationName
@@ -120,6 +124,15 @@ ShellRoot {
             apps: applicationService
             theme: shellTheme
             onFinished: shell.launchpadOpen = false
+        }
+    }
+
+    Loader {
+        active: !!shell.screen && notificationService.banners.length > 0
+        sourceComponent: NotificationBanners {
+            screen: shell.screen
+            service: notificationService
+            theme: shellTheme
         }
     }
 
@@ -141,13 +154,14 @@ ShellRoot {
             onLeft: shell.popup === "session"
             implicitWidth: Math.max(1, Math.min(shell.screen?.width - 28 || 260,
                 shell.popup === "wallpaper" ? 706 : shell.popup === "launcher" ? 540 : shell.popup === "assistant" ? 560
+                : shell.popup === "notifications" ? 384
                 : shell.popup === "network" ? 390 : 326))
             implicitHeight: {
-                const heights = { launcher: 356, dashboard: 326, session: 290, wallpaper: 496, network: 475, assistant: 620 }
+                const heights = { launcher: 356, dashboard: 392, session: 290, wallpaper: 496, network: 475, assistant: 620, notifications: 580 }
                 return Math.max(1, Math.min(shell.screen?.height - 60 || 200, heights[shell.popup] ?? 200))
             }
             body: {
-                const panels = { launcher, dashboard, session, wallpaper, network, assistant }
+                const panels = { launcher, dashboard, session, wallpaper, network, assistant, notifications }
                 return panels[shell.popup] ?? null
             }
             onDismissed: shell.popup = ""
@@ -164,7 +178,8 @@ ShellRoot {
     }
     Component { id: network; NetworkPanel { ui: shell; theme: shellTheme } }
     Component { id: assistant; AssistantPanel { assistant: assistantService; theme: shellTheme } }
-    Component { id: dashboard; ControlPanel { controls: controlService; ui: shell; theme: shellTheme } }
+    Component { id: dashboard; ControlPanel { controls: controlService; notifications: notificationService; ui: shell; theme: shellTheme } }
+    Component { id: notifications; NotificationPanel { service: notificationService; theme: shellTheme } }
     Component { id: session; SessionPanel { ui: shell; theme: shellTheme } }
     Component {
         id: wallpaper
@@ -204,6 +219,14 @@ ShellRoot {
         function toggle(): void { shell.toggleLaunchpad() }
         function open(): void { shell.setLaunchpad(true) }
         function close(): void { shell.setLaunchpad(false) }
+    }
+    IpcHandler {
+        target: "notifications"
+        function toggle(): void { shell.togglePopup("notifications") }
+        function open(): void { shell.setPopup("notifications") }
+        function close(): void { if (shell.popup === "notifications") shell.setPopup("") }
+        function clear(): void { notificationService.clearAll() }
+        function doNotDisturbToggle(): void { notificationService.setDoNotDisturb(!notificationService.doNotDisturb) }
     }
     IpcHandler {
         target: "assistant"

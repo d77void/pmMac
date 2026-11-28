@@ -23,6 +23,7 @@ To download and install from the checkout, have Git, GNU Make, Bash, curl, tar, 
 | Wallpapers and matching colors | `awww`, `awww-daemon`, and Matugen 4 |
 | Network panel | NetworkManager. Add `nm-connection-editor` for advanced connection settings. |
 | Volume, brightness, and battery | PipeWire, `brightnessctl`, and UPower |
+| Notifications | Nothing extra. Stop any other notification daemon, such as mako, dunst, or swaync, since only one can run. |
 | Power modes and session actions | power-profiles-daemon and either elogind or systemd-logind |
 | Assistant | A local [Ollama](https://ollama.com) service and `curl`. `nvidia-smi`, `rocm-smi`, or `lspci` help suggest a model size. |
 | Screen locking | Quickshell with PAM support and the `/etc/pam.d/amorphis` policy from [Amorphis](https://github.com/dani-77/amorphis) |
@@ -69,7 +70,8 @@ pmmac run --daemonize
 - **Search**. Type an app name and press Enter to launch it. Use the arrow keys to move between results and Escape to close the panel.
 - **Control Center**. Adjust volume and brightness, open **Network** to connect to Wi-Fi, or click **Battery** to cycle through the available power modes. The top bar shows the battery percentage and charging state.
 - **Wallpaper**. Open the wallpaper picker and choose an image. It starts in `~/Wallpaper`. The color intensity slider controls how much the wallpaper colors tint the shell.
-- **Clock**. Click the date or time in the top bar to switch between 24-hour and 12-hour formats. pmMac remembers your choice.
+- **Notifications**. New notifications slide in at the top right and leave after a few seconds; hover to keep one on screen, click it to open its app, or use its buttons. Click the date and time in the top bar, or press Mod + Ctrl + N, to open Notification Center with everything you haven't cleared. A dot by the clock marks unread notifications. Turn on **Do Not Disturb** there or in Control Center to silence banners, except urgent ones; a moon shows in the bar while it's on.
+- **Clock**. Right-click the date or time in the top bar to switch between 24-hour and 12-hour formats. pmMac remembers your choice.
 - **Assistant**. Click the colored orb at the right end of the top bar to chat with a model running on your computer through Ollama. Pick or download a model from the list at the top. If none is installed, pmMac downloads `qwen2.5:0.5b`. Press Escape to stop a reply. Closing the panel clears the conversation and unloads the model.
 - **Session**. Click the pmMac icon at the left of the top bar for screen lock, suspend, and other session actions.
 
@@ -84,6 +86,7 @@ The interface supports English and European Portuguese. The date follows your se
 | Mod + Ctrl + Space | Search applications |
 | Mod + Ctrl + G | Open Launchpad |
 | Mod + Ctrl + Shift + C | Open Control Center |
+| Mod + Ctrl + N | Open Notification Center |
 | Mod + Ctrl + W | Open the wallpaper picker |
 | Mod + Ctrl + S | Open the session menu |
 | Mod + Ctrl + A | Open the assistant |

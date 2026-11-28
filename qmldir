@@ -14,6 +14,10 @@ Launchpad 1.0 Launchpad.qml
 LauncherPanel 1.0 LauncherPanel.qml
 LockSurface 1.0 LockSurface.qml
 NetworkPanel 1.0 NetworkPanel.qml
+NotificationBanners 1.0 NotificationBanners.qml
+NotificationCard 1.0 NotificationCard.qml
+NotificationPanel 1.0 NotificationPanel.qml
+Notifications 1.0 Notifications.qml
 Niri 1.0 Niri.qml
 Osd 1.0 Osd.qml
 PopupSurface 1.0 PopupSurface.qml
