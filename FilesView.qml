@@ -14,6 +14,9 @@ FocusScope {
     property string typed: ""
 
     signal contextMenuRequested(int index, real x, real y)
+    // From the Menu key or Shift+F10: x and y are in this item, at the
+    // focused entry.
+    signal keyboardMenuRequested(int index, real x, real y)
 
     readonly property var imageSuffixes: ["png", "jpg", "jpeg", "webp", "gif", "bmp", "svg", "avif", "jxl"]
     readonly property var kinds: ({
@@ -146,6 +149,10 @@ FocusScope {
             files.copySelection(true)
         } else if (ctrl && event.key === Qt.Key_V) {
             files.pasteHere()
+        } else if (event.key === Qt.Key_Menu || (event.key === Qt.Key_F10 && event.modifiers & Qt.ShiftModifier)) {
+            const item = currentIndex >= 0 ? (files.listMode ? list : grid).itemAtIndex(currentIndex) : null
+            const point = item ? item.mapToItem(view, item.width / 2, item.height / 2) : Qt.point(24, 24)
+            keyboardMenuRequested(currentIndex, point.x, point.y)
         } else if (ctrl && event.key === Qt.Key_Space && currentIndex >= 0) {
             files.select(currentIndex, Qt.ControlModifier)
         } else if (event.key === Qt.Key_Right && !files.listMode) {

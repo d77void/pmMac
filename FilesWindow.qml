@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Widgets
 
 FloatingWindow {
     id: window
@@ -168,6 +169,13 @@ FloatingWindow {
         }
     }
 
+    function restoreSelection(): void {
+        if (inTrash && selectedPaths.length) {
+            ops.restore(selectedPaths)
+            selected = {}
+        }
+    }
+
     function askDelete(): void {
         if (selectedPaths.length)
             confirm.ask("delete", selectedPaths)
@@ -233,6 +241,7 @@ FloatingWindow {
     FilesOps {
         id: ops
         onFailed: message => window.message = message
+        onAppsFound: (mime, defaultId, ids) => openWith.show(mime, defaultId, ids)
         onPathChecked: (target, isDirectory) => {
             if (isDirectory)
                 window.navigate(target, false)
@@ -263,6 +272,7 @@ FloatingWindow {
                 Layout.fillHeight: true
                 theme: window.theme
                 files: window
+                ops: ops
             }
 
             // The card: toolbar, listing and status bar.
@@ -302,6 +312,11 @@ FloatingWindow {
                             else if (index < 0)
                                 window.selected = {}
                             contextMenu.popup()
+                        }
+                        onKeyboardMenuRequested: (index, x, y) => {
+                            if (index >= 0 && !window.selected[window.entries[index].path])
+                                window.select(index, 0)
+                            contextMenu.popup(listing, x, y)
                         }
                     }
 
@@ -375,19 +390,21 @@ FloatingWindow {
         readonly property var single: window.selectedPaths.length === 1
             ? window.entries.find(entry => entry.path === window.selectedPaths[0]) : null
 
-        FilesMenuItem { text: Texts.tr("Open"); enabled: contextMenu.single !== null; onTriggered: window.activate(contextMenu.single) }
+        FilesMenuItem { text: Texts.tr("Open"); allowed: contextMenu.single !== null; onTriggered: window.activate(contextMenu.single) }
+        FilesMenuItem { text: Texts.tr("Open With…"); shown: !window.inTrash; allowed: contextMenu.hasSelection; onTriggered: openWith.ask(window.selectedPaths) }
+        FilesMenuItem { text: Texts.tr("Put Back"); shown: window.inTrash; allowed: contextMenu.hasSelection; onTriggered: window.restoreSelection() }
         MenuSeparator { visible: !window.inTrash }
-        FilesMenuItem { text: Texts.tr("New Folder"); visible: !window.inTrash; onTriggered: nameDialog.ask("folder", "") }
-        FilesMenuItem { text: Texts.tr("Rename…"); visible: !window.inTrash; enabled: contextMenu.single !== null; onTriggered: nameDialog.ask("rename", contextMenu.single.path) }
-        FilesMenuItem { text: Texts.tr("Copy"); visible: !window.inTrash; enabled: contextMenu.hasSelection; onTriggered: window.copySelection(false) }
-        FilesMenuItem { text: Texts.tr("Cut"); visible: !window.inTrash; enabled: contextMenu.hasSelection; onTriggered: window.copySelection(true) }
-        FilesMenuItem { text: Texts.tr("Paste"); visible: !window.inTrash; enabled: window.clipboard.paths.length > 0; onTriggered: window.pasteHere() }
-        FilesMenuItem { text: Texts.tr("Copy Path"); enabled: contextMenu.hasSelection; onTriggered: Quickshell.clipboardText = window.selectedPaths.join("\n") }
+        FilesMenuItem { text: Texts.tr("New Folder"); shown: !window.inTrash; onTriggered: nameDialog.ask("folder", "") }
+        FilesMenuItem { text: Texts.tr("Rename…"); shown: !window.inTrash; allowed: contextMenu.single !== null; onTriggered: nameDialog.ask("rename", contextMenu.single.path) }
+        FilesMenuItem { text: Texts.tr("Copy"); shown: !window.inTrash; allowed: contextMenu.hasSelection; onTriggered: window.copySelection(false) }
+        FilesMenuItem { text: Texts.tr("Cut"); shown: !window.inTrash; allowed: contextMenu.hasSelection; onTriggered: window.copySelection(true) }
+        FilesMenuItem { text: Texts.tr("Paste"); shown: !window.inTrash; allowed: window.clipboard.paths.length > 0; onTriggered: window.pasteHere() }
+        FilesMenuItem { text: Texts.tr("Copy Path"); allowed: contextMenu.hasSelection; onTriggered: Quickshell.clipboardText = window.selectedPaths.join("\n") }
         MenuSeparator {}
-        FilesMenuItem { text: Texts.tr("Open Terminal Here"); visible: !window.inTrash; onTriggered: ops.openTerminal(window.path) }
-        FilesMenuItem { text: Texts.tr("Move to Trash"); visible: !window.inTrash; enabled: contextMenu.hasSelection; danger: true; onTriggered: window.trashSelection() }
-        FilesMenuItem { text: Texts.tr("Delete Permanently…"); enabled: contextMenu.hasSelection; danger: true; onTriggered: window.askDelete() }
-        FilesMenuItem { text: Texts.tr("Empty Trash"); visible: window.inTrash; enabled: window.entries.length > 0; danger: true; onTriggered: window.askEmptyTrash() }
+        FilesMenuItem { text: Texts.tr("Open Terminal Here"); shown: !window.inTrash; onTriggered: ops.openTerminal(window.path) }
+        FilesMenuItem { text: Texts.tr("Move to Trash"); shown: !window.inTrash; allowed: contextMenu.hasSelection; danger: true; onTriggered: window.trashSelection() }
+        FilesMenuItem { text: Texts.tr("Delete Permanently…"); allowed: contextMenu.hasSelection; danger: true; onTriggered: window.askDelete() }
+        FilesMenuItem { text: Texts.tr("Empty Trash"); shown: window.inTrash; allowed: window.entries.length > 0; danger: true; onTriggered: window.askEmptyTrash() }
 
         background: Rectangle {
             implicitWidth: 220
@@ -397,9 +414,14 @@ FloatingWindow {
         }
     }
 
+    // Hidden items are also disabled, so the arrow keys skip them.
     component FilesMenuItem: MenuItem {
         id: item
         property bool danger: false
+        property bool shown: true
+        property bool allowed: true
+        visible: shown
+        enabled: shown && allowed
         height: visible ? implicitHeight : 0
         implicitHeight: 30
         contentItem: Label {
@@ -488,6 +510,151 @@ FloatingWindow {
                 spacing: 8
                 FilesButton { text: Texts.tr("Cancel"); onClicked: nameDialog.close() }
                 FilesButton { text: nameDialog.mode === "rename" ? Texts.tr("Rename") : Texts.tr("Create"); accent: true; onClicked: nameDialog.accept() }
+            }
+        }
+    }
+
+    // ── Open With ────────────────────────────────────────
+    // Lists the applications registered for the first selected item's
+    // type, with the default first. "Always use" makes the choice the
+    // default for that type through xdg-mime.
+    Popup {
+        id: openWith
+        property var paths: []
+        property string mime: ""
+        property var apps: []
+        property int choice: 0
+
+        function ask(paths): void {
+            openWith.paths = paths
+            ops.findApps(paths[0])
+        }
+
+        function show(mime, defaultId, ids): void {
+            const list = []
+            const seen = {}
+            for (const id of [defaultId].concat(ids)) {
+                const entry = id && !seen[id] ? DesktopEntries.byId(id.replace(/\.desktop$/, "")) : null
+                seen[id] = true
+                if (entry && !entry.noDisplay)
+                    list.push({ id: id.endsWith(".desktop") ? id : id + ".desktop", name: entry.name, icon: entry.icon, isDefault: id === defaultId })
+            }
+            openWith.mime = mime
+            openWith.apps = list
+            openWith.choice = 0
+            alwaysUse.checked = false
+            if (list.length)
+                open()
+            else
+                window.message = Texts.tr("No applications open %1 files.").arg(mime || "?")
+        }
+
+        function accept(): void {
+            const app = apps[choice]
+            if (app)
+                ops.openWith(app.id, paths, alwaysUse.checked && !app.isDefault, mime)
+            close()
+        }
+
+        x: (window.width - width) / 2
+        y: (window.height - height) / 4
+        width: 360
+        modal: true
+        focus: true
+        padding: 16
+        onOpened: appList.forceActiveFocus()
+        onClosed: listing.forceActiveFocus()
+        background: Rectangle {
+            radius: 18
+            color: window.theme.glassBase(Math.min(1, window.theme.opacity + 0.22))
+            border.color: window.theme.outline
+        }
+
+        contentItem: ColumnLayout {
+            spacing: 10
+            Label {
+                Layout.fillWidth: true
+                text: Texts.tr("Open “%1” with").arg(window.displayName(openWith.paths[0] ?? ""))
+                    + (openWith.paths.length > 1 ? " " + Texts.tr("(+%1 more)").arg(openWith.paths.length - 1) : "")
+                elide: Text.ElideMiddle
+                color: window.theme.text
+                font.family: window.theme.font
+                font.pixelSize: 15
+                font.bold: true
+            }
+            ListView {
+                id: appList
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.min(contentHeight, 280)
+                clip: true
+                model: openWith.apps
+                currentIndex: openWith.choice
+                onCurrentIndexChanged: openWith.choice = currentIndex
+                boundsBehavior: Flickable.StopAtBounds
+                ScrollBar.vertical: ScrollBar {}
+                delegate: ItemDelegate {
+                    id: appRow
+                    required property var modelData
+                    required property int index
+                    width: appList.width
+                    height: 36
+                    onClicked: openWith.choice = index
+                    onDoubleClicked: { openWith.choice = index; openWith.accept() }
+                    contentItem: RowLayout {
+                        spacing: 10
+                        IconImage {
+                            implicitSize: 22
+                            source: Quickshell.iconPath(appRow.modelData.icon, "application-x-executable")
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            text: appRow.modelData.name
+                            elide: Text.ElideRight
+                            color: window.theme.text
+                            font.family: window.theme.font
+                            font.pixelSize: 13
+                            font.weight: appRow.index === openWith.choice ? Font.DemiBold : Font.Normal
+                        }
+                        Label {
+                            visible: appRow.modelData.isDefault
+                            text: Texts.tr("Default")
+                            color: window.theme.muted
+                            font.family: window.theme.font
+                            font.pixelSize: 11
+                        }
+                    }
+                    background: Rectangle {
+                        radius: 9
+                        color: appRow.index === openWith.choice ? window.theme.withAlpha(window.theme.accent, 0.28)
+                            : appRow.hovered ? "#12ffffff" : "transparent"
+                    }
+                }
+            }
+            CheckBox {
+                id: alwaysUse
+                visible: openWith.mime !== "" && !(openWith.apps[openWith.choice]?.isDefault ?? true)
+                text: Texts.tr("Always use for %1 files").arg(openWith.mime)
+                font.family: window.theme.font
+                font.pixelSize: 12
+                contentItem: Label {
+                    leftPadding: alwaysUse.indicator.width + 6
+                    text: alwaysUse.text
+                    elide: Text.ElideMiddle
+                    color: window.theme.muted
+                    font: alwaysUse.font
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+            RowLayout {
+                Layout.alignment: Qt.AlignRight
+                spacing: 8
+                FilesButton { text: Texts.tr("Cancel"); onClicked: openWith.close() }
+                FilesButton { text: Texts.tr("Open"); accent: true; onClicked: openWith.accept() }
+            }
+            Shortcut {
+                sequences: ["Return", "Enter"]
+                enabled: openWith.opened
+                onActivated: openWith.accept()
             }
         }
     }

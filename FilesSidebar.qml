@@ -12,10 +12,11 @@ Item {
 
     required property var theme
     required property var files
+    required property var ops
 
     readonly property string home: Quickshell.env("HOME")
     readonly property string configHome: Quickshell.env("XDG_CONFIG_HOME") || home + "/.config"
-    readonly property string mediaPath: "/run/media/" + (Quickshell.env("USER") || "")
+    property var drives: []
 
     // Folders from xdg-user-dirs, so localized names such as "Transferências" work.
     readonly property var userDirs: {
@@ -58,17 +59,70 @@ Item {
             return { name: label || path, path: path, icon: "folder" }
         })
 
-    // Drives mounted by udisks under /run/media/$USER. When that folder
-    // doesn't exist, FolderListModel lists the working directory instead,
-    // so keep only entries that really live under it.
-    readonly property var devices: {
-        const list = []
-        for (let i = 0; i < media.count; i++) {
-            const path = media.get(i, "filePath")
-            if (path.startsWith(mediaPath + "/"))
-                list.push({ name: media.get(i, "fileName"), path: path, icon: "drive-removable-media" })
+    // Removable and hot-plugged drives, mounted or not, from lsblk.
+    // Clicking one that isn't mounted mounts it through udisks.
+    readonly property var devices: drives.map(drive => ({
+        name: drive.label || drive.path.slice(drive.path.lastIndexOf("/") + 1),
+        path: drive.mountpoint || "",
+        device: drive.path,
+        disk: drive.disk,
+        icon: drive.rm ? "drive-removable-media" : "drive-harddisk"
+    }))
+
+    function refreshDrives(): void {
+        if (!lsblk.running)
+            lsblk.exec(["lsblk", "--json", "-o", "PATH,PKNAME,LABEL,FSTYPE,MOUNTPOINT,RM,HOTPLUG,TYPE"])
+    }
+
+    function openDevice(place): void {
+        if (place.path)
+            files.navigate(place.path, false)
+        else
+            ops.mount(place.device)
+    }
+
+    function eject(place): void {
+        if (files.path === place.path || files.path.startsWith(place.path + "/"))
+            files.navigate(files.home, false)
+        ops.eject(place.device, place.disk ? "/dev/" + place.disk : "")
+    }
+
+    Component.onCompleted: refreshDrives()
+
+    Connections {
+        target: sidebar.ops
+        function onDevicesChanged() { sidebar.refreshDrives() }
+        function onMounted(device, mountPoint) { sidebar.files.navigate(mountPoint, false) }
+    }
+
+    Process {
+        id: lsblk
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let devices = []
+                try {
+                    devices = JSON.parse(text).blockdevices ?? []
+                } catch (error) {}
+                const ignored = ["swap", "crypto_LUKS", "LVM2_member", "linux_raid_member", "zfs_member"]
+                sidebar.drives = devices.filter(d => (d.rm || d.hotplug) && d.fstype && !ignored.includes(d.fstype)
+                    && (d.type === "part" || d.type === "disk")
+                    && (!d.mountpoint || d.mountpoint.startsWith("/run/media/") || d.mountpoint.startsWith("/media/")))
+                    .map(d => ({ path: d.path, disk: d.pkname || "", label: d.label || "", mountpoint: d.mountpoint || "", rm: d.rm }))
+            }
         }
-        return list
+    }
+
+    // Plugging or unplugging a drive changes the list.
+    Process {
+        running: true
+        command: ["udevadm", "monitor", "--udev", "--subsystem-match=block"]
+        stdout: SplitParser { onRead: driveRefresh.restart() }
+    }
+
+    Timer {
+        id: driveRefresh
+        interval: 700
+        onTriggered: sidebar.refreshDrives()
     }
 
     FileView {
@@ -85,13 +139,6 @@ Item {
         printErrors: false
         watchChanges: true
         onFileChanged: reload()
-    }
-
-    FolderListModel {
-        id: media
-        folder: "file://" + sidebar.mediaPath
-        showFiles: false
-        showDotAndDotDot: false
     }
 
     Flickable {
@@ -123,7 +170,36 @@ Item {
             Section { text: Texts.tr("Devices"); visible: sidebar.devices.length > 0 }
             Repeater {
                 model: sidebar.devices
-                Place {}
+                Place {
+                    id: drive
+                    rightPadding: 30
+                    onClicked: { if (!modelData.path) sidebar.openDevice(modelData) }
+                    opacity: modelData.path ? 1 : 0.75
+
+                    ToolButton {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 4
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: drive.modelData.path !== ""
+                        width: 24
+                        height: 24
+                        text: "⏏"
+                        font.pixelSize: 13
+                        ToolTip.visible: hovered
+                        ToolTip.text: Texts.tr("Eject")
+                        onClicked: sidebar.eject(drive.modelData)
+                        contentItem: Label {
+                            text: parent.text
+                            color: sidebar.theme.muted
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        background: Rectangle {
+                            radius: 6
+                            color: parent.hovered ? sidebar.theme.raised : "transparent"
+                        }
+                    }
+                }
             }
 
             Section { text: Texts.tr("Locations") }
@@ -154,15 +230,17 @@ Item {
         leftPadding: 10
         text: modelData.name
         Accessible.name: text
-        onClicked: sidebar.files.navigate(modelData.path, false)
+        // Unmounted drives have no path yet; openDevice() mounts them.
+        onClicked: { if (modelData.path) sidebar.files.navigate(modelData.path, false) }
 
         contentItem: RowLayout {
             spacing: 8
-            // WhiteSur's small place icons are dark gray, made for light
-            // sidebars; paint them in the accent color like Finder does.
+            // Symbolic icons are single-color shapes, so painting them in
+            // the accent color works like Finder's sidebar. The full-color
+            // icons would turn into blobs.
             IconImage {
                 implicitSize: 16
-                source: Quickshell.iconPath(place.modelData.icon, "folder")
+                source: Quickshell.iconPath(place.modelData.icon + "-symbolic", place.modelData.icon)
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     brightness: 1
