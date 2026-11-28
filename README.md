@@ -45,6 +45,8 @@ Add this line at the end of `~/.config/niri/config.kdl`, or in your Niri config 
 include "/usr/share/quickshell/pmmac/niri-pmmac.kdl"
 ```
 
+This enables pmMac and its keyboard shortcuts at the next login. If this file starts another desktop shell, comment out its startup line before logging in with pmMac.
+
 To give app windows pmMac's look as well (rounded corners, soft shadows, a thin glass edge instead of the focus ring, and shadows under pmMac's panels), add this line after it.
 
 ```kdl
@@ -52,8 +54,6 @@ include "/usr/share/quickshell/pmmac/colours-pmMac.kdl"
 ```
 
 It asks apps to leave out their own title bars, so restart open apps afterwards. Settings you write after this line still take precedence.
-
-This enables pmMac and its keyboard shortcuts at the next login. If this file starts another desktop shell, comment out its startup line before logging in with pmMac.
 
 Open a terminal in Niri to check the configuration and start pmMac now.
 
