@@ -1,5 +1,5 @@
-// Notification Center: every notification still kept, newest first, with
-// Do Not Disturb and Clear All.
+// Notification Center: a month calendar, Do Not Disturb, and every
+// notification still kept, newest first, with Clear All.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -41,6 +41,11 @@ ColumnLayout {
             text: Texts.tr("Clear All")
             onClicked: panel.service.clearAll()
         }
+    }
+
+    CalendarWidget {
+        Layout.fillWidth: true
+        theme: panel.theme
     }
 
     // Do Not Disturb
