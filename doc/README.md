@@ -60,7 +60,7 @@ qsd77 ipc call launcher open -c pmmac
 qsd77 ipc call osd volumeUp -c pmmac
 ```
 
-The `launcher`, `launchpad`, `dashboard`, `session`, `wallpaper`, `assistant`, and `notifications` IPC targets each expose `toggle`, `open`, and `close`. `notifications` also has `clear` and `doNotDisturbToggle`, the `media` target has `playPause`, `next`, and `previous`, and the `screenshot` target has `toolbar`, `screen`, `window`, and `selection`. Use `overview toggle` for the Niri overview and `lockscreen lock` for screen locking. Run the following to inspect the available methods and logs on a system-wide installation.
+The `launcher`, `launchpad`, `dashboard`, `session`, `wallpaper`, `assistant`, `notifications`, and `emoji` IPC targets each expose `toggle`, `open`, and `close`. `notifications` also has `clear` and `doNotDisturbToggle`, the `media` target has `playPause`, `next`, and `previous`, and the `screenshot` target has `toolbar`, `screen`, `window`, and `selection`. Use `overview toggle` for the Niri overview and `lockscreen lock` for screen locking. Run the following to inspect the available methods and logs on a system-wide installation.
 
 ```sh
 XDG_CONFIG_DIRS="/usr/share:${XDG_CONFIG_DIRS:-/etc/xdg}" qs ipc -c pmmac show
@@ -157,3 +157,4 @@ For offline installation, pass `WHITESUR_ARCHIVE=/path/to/whitesur.tar.gz` to Ma
 - [Utumno's Ollama chat](https://github.com/dani-77/utumno/blob/26307c64ad9f2ff95e15d54be380a3bdb7a9fe0e/ollamachat/OllamaChat.qml) is the basis of the assistant.
 - [WhiteSur Icon Theme](https://github.com/vinceliuice/WhiteSur-icon-theme) by vinceliuice and contributors provides the icons.
 - [Dux Files](https://github.com/duxlabs-dev/dux-files/tree/da72b6d52534c148da3fb321702255ec03b04752) by Avenge Media LLC (MIT) inspired the layout and behavior of pmMac Files.
+- Emoji names and keywords come from [Unicode](https://www.unicode.org/) emoji data and [CLDR](https://cldr.unicode.org/) annotations, under the [Unicode License v3](https://www.unicode.org/license.txt).

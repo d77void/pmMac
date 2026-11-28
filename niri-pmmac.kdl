@@ -20,6 +20,9 @@ binds {
     Mod+Shift+5 repeat=false hotkey-overlay-title="pmMac Screenshot Toolbar" {
         spawn "qsd77" "ipc" "call" "screenshot" "toolbar" "-c" "pmmac";
     }
+    Mod+Ctrl+E repeat=false hotkey-overlay-title="pmMac Emoji & Symbols" {
+        spawn "qsd77" "ipc" "call" "emoji" "toggle" "-c" "pmmac";
+    }
     Mod+Ctrl+Shift+C repeat=false hotkey-overlay-title="pmMac Control Center" {
         spawn "qsd77" "dashboard" "-c" "pmmac";
     }

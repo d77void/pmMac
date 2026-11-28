@@ -175,21 +175,21 @@ ShellRoot {
         sourceComponent: PopupSurface {
             screen: shell.screen
             theme: shellTheme
-            corner: shell.popup !== "launcher" && shell.popup !== "wallpaper"
+            corner: shell.popup !== "launcher" && shell.popup !== "wallpaper" && shell.popup !== "emoji"
             onLeft: shell.popup === "session"
             implicitWidth: Math.max(1, Math.min(shell.screen?.width - 28 || 260,
-                shell.popup === "wallpaper" ? 706 : shell.popup === "launcher" ? 540 : shell.popup === "assistant" ? 560
+                shell.popup === "wallpaper" ? 706 : shell.popup === "launcher" ? 540 : shell.popup === "emoji" ? 440 : shell.popup === "assistant" ? 560
                 : shell.popup === "notifications" ? 384
                 : shell.popup === "network" || shell.popup === "bluetooth" ? 390 : 326))
             implicitHeight: {
                 // Control Center grows for the battery tile and Now Playing.
                 const dashboard = 402 + (controlService.hasBattery ? 76 : 0) + (controlService.player ? 112 : 0)
                 const heights = { launcher: 470, dashboard, session: 290, wallpaper: 496, network: 475, bluetooth: 475,
-                                  assistant: 620, notifications: 800 }
+                                  assistant: 620, notifications: 800, emoji: 520 }
                 return Math.max(1, Math.min(shell.screen?.height - 60 || 200, heights[shell.popup] ?? 200))
             }
             body: {
-                const panels = { launcher, dashboard, session, wallpaper, network, bluetooth, assistant, notifications }
+                const panels = { launcher, dashboard, session, wallpaper, network, bluetooth, assistant, notifications, emoji }
                 return panels[shell.popup] ?? null
             }
             onDismissed: shell.popup = ""
@@ -207,6 +207,7 @@ ShellRoot {
     }
     Component { id: network; NetworkPanel { ui: shell; theme: shellTheme } }
     Component { id: bluetooth; BluetoothPanel { ui: shell; theme: shellTheme } }
+    Component { id: emoji; EmojiPanel { theme: shellTheme; onPicked: shell.popup = "" } }
     Component { id: assistant; AssistantPanel { assistant: assistantService; theme: shellTheme } }
     Component { id: dashboard; ControlPanel { controls: controlService; notifications: notificationService; ui: shell; theme: shellTheme } }
     Component { id: notifications; NotificationPanel { service: notificationService; theme: shellTheme } }
@@ -271,6 +272,12 @@ ShellRoot {
         function screen(): void { screenshotService.capture("screen") }
         function window(): void { screenshotService.capture("window") }
         function selection(): void { screenshotService.capture("area") }
+    }
+    IpcHandler {
+        target: "emoji"
+        function toggle(): void { shell.togglePopup("emoji") }
+        function open(): void { shell.setPopup("emoji") }
+        function close(): void { if (shell.popup === "emoji") shell.setPopup("") }
     }
     IpcHandler {
         target: "assistant"
