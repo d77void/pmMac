@@ -158,11 +158,19 @@ FloatingWindow {
             clipboard = { paths: [], move: false }
     }
 
+    // Items already in the Trash can only be deleted for good.
     function trashSelection(): void {
-        if (!inTrash && selectedPaths.length) {
+        if (inTrash)
+            askDelete()
+        else if (selectedPaths.length) {
             ops.trash(selectedPaths)
             selected = {}
         }
+    }
+
+    function askDelete(): void {
+        if (selectedPaths.length)
+            confirm.ask("delete", selectedPaths)
     }
 
     function renameRequested(target: string): void {
@@ -170,7 +178,7 @@ FloatingWindow {
     }
 
     function askEmptyTrash(): void {
-        confirmEmpty.open()
+        confirm.ask("empty", [])
     }
 
     function focusListing(): void {
@@ -357,7 +365,8 @@ FloatingWindow {
         MenuSeparator {}
         FilesMenuItem { text: Texts.tr("Open Terminal Here"); visible: !window.inTrash; onTriggered: ops.openTerminal(window.path) }
         FilesMenuItem { text: Texts.tr("Move to Trash"); visible: !window.inTrash; enabled: contextMenu.hasSelection; danger: true; onTriggered: window.trashSelection() }
-        FilesMenuItem { text: Texts.tr("Empty Trash"); visible: window.inTrash; enabled: window.entries.length > 0; danger: true; onTriggered: confirmEmpty.open() }
+        FilesMenuItem { text: Texts.tr("Delete Permanently…"); enabled: contextMenu.hasSelection; danger: true; onTriggered: window.askDelete() }
+        FilesMenuItem { text: Texts.tr("Empty Trash"); visible: window.inTrash; enabled: window.entries.length > 0; danger: true; onTriggered: window.askEmptyTrash() }
 
         background: Rectangle {
             implicitWidth: 220
@@ -462,8 +471,30 @@ FloatingWindow {
         }
     }
 
+    // Confirmation before anything is deleted for good: emptying the
+    // Trash, or Shift+Delete on a selection.
     Popup {
-        id: confirmEmpty
+        id: confirm
+        property string mode: "empty"
+        property var paths: []
+
+        function ask(mode: string, paths): void {
+            confirm.mode = mode
+            confirm.paths = paths
+            open()
+        }
+
+        function accept(): void {
+            if (mode === "empty")
+                ops.emptyTrash()
+            else {
+                ops.remove(paths)
+                window.selected = {}
+            }
+            close()
+        }
+        onOpened: confirmButton.forceActiveFocus()
+
         x: (window.width - width) / 2
         y: (window.height - height) / 3
         width: 340
@@ -480,7 +511,10 @@ FloatingWindow {
             spacing: 12
             Label {
                 Layout.fillWidth: true
-                text: Texts.tr("Permanently delete all items in the Trash?")
+                text: confirm.mode === "empty" ? Texts.tr("Permanently delete all items in the Trash?")
+                    : confirm.paths.length === 1
+                    ? Texts.tr("Permanently delete “%1”? This can't be undone.").arg(window.displayName(confirm.paths[0] ?? ""))
+                    : Texts.tr("Permanently delete %1 items? This can't be undone.").arg(confirm.paths.length)
                 wrapMode: Text.WordWrap
                 color: window.theme.text
                 font.family: window.theme.font
@@ -489,14 +523,12 @@ FloatingWindow {
             RowLayout {
                 Layout.alignment: Qt.AlignRight
                 spacing: 8
-                FilesButton { text: Texts.tr("Cancel"); onClicked: confirmEmpty.close() }
+                FilesButton { text: Texts.tr("Cancel"); onClicked: confirm.close() }
                 FilesButton {
-                    text: Texts.tr("Empty Trash")
+                    id: confirmButton
+                    text: confirm.mode === "empty" ? Texts.tr("Empty Trash") : Texts.tr("Delete")
                     danger: true
-                    onClicked: {
-                        ops.emptyTrash()
-                        confirmEmpty.close()
-                    }
+                    onClicked: confirm.accept()
                 }
             }
         }
@@ -508,6 +540,8 @@ FloatingWindow {
         property bool danger: false
         horizontalPadding: 14
         verticalPadding: 6
+        Keys.onReturnPressed: clicked()
+        Keys.onEnterPressed: clicked()
         contentItem: Label {
             text: button.text
             color: button.danger ? window.theme.danger : window.theme.text

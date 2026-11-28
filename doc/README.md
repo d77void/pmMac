@@ -115,9 +115,12 @@ It needs `gio` from GLib for the trash, `xdg-open` to open files, and coreutils.
 | Ctrl + L | Type a path |
 | Ctrl + F | Search this folder |
 | Ctrl + 1, Ctrl + 2 | Icons or list |
+| Shift + arrows, Home, End | Extend the selection |
+| Ctrl + arrows, Ctrl + Space | Move the focus, then add or remove the focused item |
 | Ctrl + H | Show hidden files |
 | Ctrl + C, Ctrl + X, Ctrl + V | Copy, cut, and paste |
-| Delete | Move to the trash |
+| Delete | Move to the trash, or delete for good inside the Trash |
+| Shift + Delete | Delete for good, after confirming |
 | F2, Ctrl + Shift + N | Rename, new folder |
 | Typing a name | Jump to it |
 

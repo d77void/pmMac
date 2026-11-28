@@ -93,12 +93,25 @@ FocusScope {
             files.select(index, 0)
     }
 
-    function move(delta: int): void {
+    // Arrow keys move the selection. Shift extends it from the anchor,
+    // and Ctrl moves only the focus, so Ctrl+Space can add items one by one.
+    function move(delta: int, modifiers: int): void {
         if (!files.entries.length)
             return
         const start = currentIndex < 0 ? (delta > 0 ? -1 : files.entries.length) : currentIndex
-        const index = Math.max(0, Math.min(files.entries.length - 1, start + delta))
-        files.select(index, 0)
+        goTo(Math.max(0, Math.min(files.entries.length - 1, start + delta)), modifiers)
+    }
+
+    function goTo(index: int, modifiers: int): void {
+        if (modifiers & Qt.ShiftModifier) {
+            if (files.anchorIndex < 0)
+                files.anchorIndex = Math.max(0, currentIndex)
+            files.select(index, Qt.ShiftModifier)
+        } else if (modifiers & Qt.ControlModifier) {
+            currentIndex = index
+        } else {
+            files.select(index, 0)
+        }
     }
 
     Timer {
@@ -109,6 +122,7 @@ FocusScope {
 
     Keys.onPressed: event => {
         const ctrl = event.modifiers & Qt.ControlModifier
+        const extend = event.modifiers & (Qt.ShiftModifier | Qt.ControlModifier)
         const columns = files.listMode ? 1 : Math.max(1, Math.floor(grid.width / grid.cellWidth))
         if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             if (files.selectedPaths.length === 1)
@@ -117,6 +131,8 @@ FocusScope {
                 files.activate(files.entries[currentIndex])
         } else if (event.key === Qt.Key_Backspace) {
             files.goUp()
+        } else if (event.key === Qt.Key_Delete && event.modifiers & Qt.ShiftModifier) {
+            files.askDelete()
         } else if (event.key === Qt.Key_Delete) {
             files.trashSelection()
         } else if (event.key === Qt.Key_F2) {
@@ -130,18 +146,20 @@ FocusScope {
             files.copySelection(true)
         } else if (ctrl && event.key === Qt.Key_V) {
             files.pasteHere()
+        } else if (ctrl && event.key === Qt.Key_Space && currentIndex >= 0) {
+            files.select(currentIndex, Qt.ControlModifier)
         } else if (event.key === Qt.Key_Right && !files.listMode) {
-            move(1)
+            move(1, extend)
         } else if (event.key === Qt.Key_Left && !files.listMode) {
-            move(-1)
+            move(-1, extend)
         } else if (event.key === Qt.Key_Down) {
-            move(columns)
+            move(columns, extend)
         } else if (event.key === Qt.Key_Up) {
-            move(-columns)
-        } else if (event.key === Qt.Key_Home) {
-            files.select(0, 0)
-        } else if (event.key === Qt.Key_End) {
-            files.select(files.entries.length - 1, 0)
+            move(-columns, extend)
+        } else if (event.key === Qt.Key_Home && files.entries.length) {
+            goTo(0, extend)
+        } else if (event.key === Qt.Key_End && files.entries.length) {
+            goTo(files.entries.length - 1, extend)
         } else if (event.key === Qt.Key_Escape && files.selectedPaths.length) {
             files.selected = {}
         } else if (!ctrl && event.text.length === 1 && event.text.trim() !== "") {
@@ -208,7 +226,7 @@ FocusScope {
                 radius: 10
                 color: tile.chosen ? view.theme.withAlpha(view.theme.accent, 0.28)
                     : tileMouse.containsMouse ? "#12ffffff" : "transparent"
-                border.color: tile.chosen && view.currentIndex === tile.index && view.activeFocus
+                border.color: view.currentIndex === tile.index && view.activeFocus
                     ? view.theme.withAlpha(view.theme.accent, 0.7) : "transparent"
             }
 
@@ -314,6 +332,8 @@ FocusScope {
                 color: chosen ? view.theme.withAlpha(view.theme.accent, 0.28)
                     : rowMouse.containsMouse ? "#12ffffff"
                     : index % 2 ? "#08ffffff" : "transparent"
+                border.color: view.currentIndex === index && view.activeFocus
+                    ? view.theme.withAlpha(view.theme.accent, 0.7) : "transparent"
 
                 RowLayout {
                     anchors.fill: parent

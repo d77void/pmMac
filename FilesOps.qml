@@ -42,6 +42,19 @@ Scope {
         if [ -e "$2" ] || [ -L "$2" ]; then echo "pmmac:exists" >&2; exit 3; fi
         mv -- "$1" "$2"`
 
+    // Delete for good. Items deleted from the Trash also lose their
+    // .trashinfo, so the Trash doesn't keep entries for missing files.
+    readonly property string removeScript: `
+        status=0
+        for target; do
+            rm -rf -- "$target" || { status=1; continue; }
+            dir=\${target%/*}
+            case $dir in
+                */Trash/files) rm -f -- "\${dir%/files}/info/\${target##*/}.trashinfo" ;;
+            esac
+        done
+        exit $status`
+
     readonly property string mkdirScript: `
         if [ -e "$1" ] || [ -L "$1" ]; then echo "pmmac:exists" >&2; exit 3; fi
         mkdir -- "$1"`
@@ -64,6 +77,11 @@ Scope {
     function trash(paths): void {
         if (paths.length)
             run(Texts.tr("Move to Trash"), ["gio", "trash", "--"].concat(paths))
+    }
+
+    function remove(paths): void {
+        if (paths.length)
+            run(Texts.tr("Delete"), ["sh", "-c", removeScript, "sh"].concat(paths))
     }
 
     function emptyTrash(): void {
