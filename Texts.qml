@@ -94,6 +94,7 @@ QtObject {
         "Volume": "Volume",
         "Volume unavailable": "Volume indisponível",
         "Volume · Muted": "Volume · Silenciado",
+        "Muted": "Silenciado",
         "Wallpaper": "Fundo",
         "Window": "Janela",
         "asleep": "Em suspensão",

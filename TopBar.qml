@@ -131,6 +131,11 @@ PanelWindow {
                 Layout.leftMargin: 4
                 Layout.rightMargin: 2
             }
+            VolumeStatus {
+                visible: !!bar.controls.audio
+                Layout.leftMargin: 4
+                Layout.rightMargin: 2
+            }
             RowLayout {
                 visible: bar.controls.hasBattery
                 spacing: 4
@@ -325,6 +330,101 @@ PanelWindow {
                 startY: 1
                 PathLine { x: 15.5; y: 13.5 }
             }
+        }
+    }
+
+    // Status only: volume is changed from the Control Center or the keys.
+    component VolumeStatus: RowLayout {
+        id: volume
+        readonly property bool muted: bar.controls.audio?.muted ?? false
+        readonly property int percent: Math.round((bar.controls.audio?.volume ?? 0) * 100)
+        // Sound waves shown for the level, from the inner wave out.
+        readonly property int waves: muted || percent === 0 ? 0 : percent < 34 ? 1 : percent < 67 ? 2 : 3
+        spacing: 4
+        Accessible.role: Accessible.StaticText
+        Accessible.name: Texts.tr("Volume") + ", " + percent + "%"
+            + (muted ? ", " + Texts.tr("Muted") : "")
+
+        Item {
+            Layout.preferredWidth: 18
+            Layout.preferredHeight: 14
+
+            // Speaker
+            Shape {
+                anchors.fill: parent
+                preferredRendererType: Shape.CurveRenderer
+                opacity: volume.muted ? 0.6 : 1
+
+                ShapePath {
+                    fillColor: bar.theme.text
+                    strokeColor: bar.theme.text
+                    strokeWidth: 1
+                    joinStyle: ShapePath.RoundJoin
+                    startX: 1
+                    startY: 5
+                    PathLine { x: 4; y: 5 }
+                    PathLine { x: 8; y: 1.5 }
+                    PathLine { x: 8; y: 12.5 }
+                    PathLine { x: 4; y: 9 }
+                    PathLine { x: 1; y: 9 }
+                    PathLine { x: 1; y: 5 }
+                }
+            }
+
+            Repeater {
+                model: [3.4, 6.2, 9]
+
+                Shape {
+                    id: wave
+                    required property int index
+                    required property real modelData
+                    anchors.fill: parent
+                    visible: !volume.muted
+                    preferredRendererType: Shape.CurveRenderer
+                    opacity: volume.waves > index ? 1 : 0.3
+
+                    ShapePath {
+                        strokeColor: bar.theme.text
+                        strokeWidth: 1.6
+                        fillColor: "transparent"
+                        capStyle: ShapePath.RoundCap
+                        PathAngleArc {
+                            centerX: 8
+                            centerY: 7
+                            radiusX: wave.modelData
+                            radiusY: wave.modelData
+                            startAngle: -45
+                            sweepAngle: 90
+                        }
+                    }
+                }
+            }
+
+            // Cross while muted
+            Shape {
+                anchors.fill: parent
+                visible: volume.muted
+                preferredRendererType: Shape.CurveRenderer
+
+                ShapePath {
+                    strokeColor: bar.theme.text
+                    strokeWidth: 1.6
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+                    startX: 11
+                    startY: 4.5
+                    PathLine { x: 16; y: 9.5 }
+                    PathMove { x: 16; y: 4.5 }
+                    PathLine { x: 11; y: 9.5 }
+                }
+            }
+        }
+
+        Label {
+            text: volume.percent + "%"
+            color: volume.muted ? bar.theme.muted : bar.theme.text
+            font.family: bar.theme.font
+            font.pixelSize: 12
         }
     }
 
