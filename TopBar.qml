@@ -12,6 +12,7 @@ PanelWindow {
     required property var ui
     required property var controls
     required property var assistant
+    required property var notifications
     required property var theme
     required property string applicationName
     readonly property string clockMode: clockFile.text().trim()
@@ -209,12 +210,43 @@ PanelWindow {
                 }
             }
 
+            // Do Not Disturb is on.
+            Label {
+                visible: bar.notifications.doNotDisturb
+                Layout.leftMargin: 4
+                text: "☾"
+                color: bar.theme.text
+                font.pixelSize: 13
+                Accessible.role: Accessible.StaticText
+                Accessible.name: Texts.tr("Do Not Disturb")
+            }
             BarButton {
                 id: clockButton
                 readonly property string time: Texts.clock(clock.date, bar.clockMode)
                 text: bar.width > 680 ? Texts.day(clock.date, true) + "  " + time : time
-                Accessible.name: text + ". " + Texts.tr("Click to switch time format")
-                onClicked: clockFile.setText(bar.twelveHourClock ? "24" : "12")
+                Accessible.name: text + ". " + Texts.tr("Click for Notification Center, right-click to switch time format")
+                // As on macOS, the date and time open Notification Center.
+                onClicked: bar.ui.togglePopup("notifications")
+
+                TapHandler {
+                    acceptedButtons: Qt.RightButton
+                    onTapped: clockFile.setText(bar.twelveHourClock ? "24" : "12")
+                }
+
+                // A dot for unread notifications.
+                Rectangle {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 1
+                    anchors.top: parent.top
+                    anchors.topMargin: 3
+                    width: 6
+                    height: 6
+                    radius: 3
+                    color: bar.theme.accent
+                    visible: bar.notifications.unread > 0 && !bar.notifications.doNotDisturb
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: Texts.tr("%1 unread notifications").arg(bar.notifications.unread)
+                }
             }
 
             // Right-most, where macOS places Siri.

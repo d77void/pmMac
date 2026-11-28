@@ -37,6 +37,7 @@ User preferences live under `${XDG_STATE_HOME:-$HOME/.local/state}/pmmac`.
 | `dock-pins.json` | Saved desktop file IDs and their dock order |
 | `wallpaper.json` | Wallpaper path, Matugen palette, and color intensity |
 | `clock-format` | Saved `12` or `24` hour format |
+| `do-not-disturb` | `1` while Do Not Disturb is on |
 
 The assistant remembers the last chosen model in `~/.config/ollama-chat/model.conf`, the same file Utumno and quickshell-d77 use.
 
@@ -57,7 +58,7 @@ qsd77 ipc call launcher open -c pmmac
 qsd77 ipc call osd volumeUp -c pmmac
 ```
 
-The `launcher`, `dashboard`, `session`, `wallpaper`, and `assistant` IPC targets each expose `toggle`, `open`, and `close`. Use `overview toggle` for the Niri overview and `lockscreen lock` for screen locking. Run the following to inspect the available methods and logs on a system-wide installation.
+The `launcher`, `dashboard`, `session`, `wallpaper`, `assistant`, and `notifications` IPC targets each expose `toggle`, `open`, and `close`. `notifications` also has `clear` and `doNotDisturbToggle`. Use `overview toggle` for the Niri overview and `lockscreen lock` for screen locking. Run the following to inspect the available methods and logs on a system-wide installation.
 
 ```sh
 XDG_CONFIG_DIRS="/usr/share:${XDG_CONFIG_DIRS:-/etc/xdg}" qs ipc -c pmmac show
@@ -88,6 +89,7 @@ niri msg --json event-stream
 | Shell entry point, panel lifetime, and IPC | [shell.qml](../shell.qml), [TopBar.qml](../TopBar.qml), [PopupSurface.qml](../PopupSurface.qml) |
 | Window and workspace state, and dock behavior | [Niri.qml](../Niri.qml), [window-state.py](../window-state.py), [Dock.qml](../Dock.qml) |
 | Desktop entries, matching, pins, and launch | [Applications.qml](../Applications.qml), [terminal.sh](../terminal.sh) |
+| Notifications | [Notifications.qml](../Notifications.qml), [NotificationBanners.qml](../NotificationBanners.qml), [NotificationPanel.qml](../NotificationPanel.qml), [NotificationCard.qml](../NotificationCard.qml) |
 | Ollama assistant | [Assistant.qml](../Assistant.qml), [AssistantPanel.qml](../AssistantPanel.qml) |
 | Audio, battery, brightness, and network | [Controls.qml](../Controls.qml), [ControlPanel.qml](../ControlPanel.qml), [NetworkPanel.qml](../NetworkPanel.qml), [Osd.qml](../Osd.qml) |
 | Wallpaper, colors, and interface strings | [Wallpaper.qml](../Wallpaper.qml), [wallpaper.py](../wallpaper.py), [Theme.qml](../Theme.qml), [Texts.qml](../Texts.qml) |

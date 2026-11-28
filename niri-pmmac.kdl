@@ -5,6 +5,9 @@ binds {
     Mod+Ctrl+Space repeat=false hotkey-overlay-title="pmMac Search" {
         spawn "qsd77" "launcher" "-c" "pmmac";
     }
+    Mod+Ctrl+N repeat=false hotkey-overlay-title="pmMac Notification Center" {
+        spawn "qsd77" "ipc" "call" "notifications" "toggle" "-c" "pmmac";
+    }
     Mod+Ctrl+Shift+C repeat=false hotkey-overlay-title="pmMac Control Center" {
         spawn "qsd77" "dashboard" "-c" "pmmac";
     }

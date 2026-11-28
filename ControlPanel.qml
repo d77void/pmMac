@@ -6,6 +6,7 @@ ColumnLayout {
     id: panel
 
     required property var controls
+    required property var notifications
     required property var ui
     required property var theme
 
@@ -34,6 +35,24 @@ ColumnLayout {
             detail: panel.controls.batteryStatus
             note: panel.controls.profileName(panel.controls.powerProfile)
             onClicked: panel.controls.cyclePowerProfile()
+        }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 8
+
+        StatusTile {
+            caption: "☾  " + Texts.tr("Do Not Disturb")
+            detail: panel.notifications.doNotDisturb ? Texts.tr("On") : Texts.tr("Off")
+            selected: panel.notifications.doNotDisturb
+            onClicked: panel.notifications.setDoNotDisturb(!panel.notifications.doNotDisturb)
+        }
+        StatusTile {
+            caption: Texts.tr("Notifications")
+            detail: panel.notifications.history.length
+                ? Texts.tr("%1 kept").arg(panel.notifications.history.length) : Texts.tr("None")
+            onClicked: panel.ui.setPopup("notifications")
         }
     }
 
@@ -104,12 +123,14 @@ ColumnLayout {
         required property string caption
         required property string detail
         property string note: ""
+        property bool selected: false
         signal clicked()
         Layout.fillWidth: true
         Layout.minimumWidth: 0
         implicitHeight: note ? 68 : 52
         radius: 16
-        color: tileMouse.containsMouse ? "#40e2eaff" : panel.theme.raised
+        color: selected ? panel.theme.withAlpha(panel.theme.accent, tileMouse.containsMouse ? 0.32 : 0.24)
+            : tileMouse.containsMouse ? "#40e2eaff" : panel.theme.raised
         border.color: tileMouse.activeFocus ? panel.theme.accent : "#12ffffff"
         Accessible.role: Accessible.Button
         Accessible.name: caption + ", " + detail
