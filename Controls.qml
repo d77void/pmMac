@@ -32,6 +32,32 @@ Scope {
     property int brightness: -1
     readonly property string network: Networking.backend !== NetworkBackendType.NetworkManager
         ? "Unavailable" : Networking.devices.values.some(device => device.connected) ? "connected" : "disconnected"
+    // Top bar network indicator: Ethernet when a cable is connected,
+    // otherwise Wi-Fi. "" hides it when NetworkManager is unavailable.
+    readonly property var networkDevices: Networking.backend === NetworkBackendType.NetworkManager
+        ? Networking.devices.values.filter(device => device.nmManaged) : []
+    readonly property bool wiredConnected: networkDevices.some(device =>
+        device.type === DeviceType.Wired && device.connected)
+    readonly property var wifiNetwork: {
+        for (const device of networkDevices) {
+            if (device.type !== DeviceType.Wifi)
+                continue
+            const network = device.networks.values.find(item => item.connected)
+            if (network)
+                return network
+        }
+        return null
+    }
+    readonly property real wifiStrength: wifiNetwork?.signalStrength ?? 0
+    readonly property string networkKind: {
+        if (Networking.backend !== NetworkBackendType.NetworkManager)
+            return ""
+        if (wiredConnected)
+            return "wired"
+        if (wifiNetwork)
+            return "wifi"
+        return networkDevices.some(device => device.type === DeviceType.Wifi) ? "wifi-off" : "wired-off"
+    }
     property string osdLabel: ""
     property real osdLevel: 0
     // -1 for a level OSD (volume, brightness); otherwise the index of the

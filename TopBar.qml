@@ -126,6 +126,11 @@ PanelWindow {
             }
             BarButton { text: Texts.tr("Search"); onClicked: bar.ui.togglePopup("launcher") }
             BarButton { text: Texts.tr("Controls"); onClicked: bar.ui.togglePopup("dashboard") }
+            NetworkIcon {
+                visible: bar.controls.networkKind !== ""
+                Layout.leftMargin: 4
+                Layout.rightMargin: 2
+            }
             RowLayout {
                 visible: bar.controls.hasBattery
                 spacing: 4
@@ -204,6 +209,121 @@ PanelWindow {
                 text: bar.width > 680 ? Texts.day(clock.date, true) + "  " + time : time
                 Accessible.name: text + ". " + Texts.tr("Click to switch time format")
                 onClicked: clockFile.setText(bar.twelveHourClock ? "24" : "12")
+            }
+        }
+    }
+
+    // Status only: network settings open from the Control Center.
+    component NetworkIcon: Item {
+        id: network
+        readonly property string kind: bar.controls.networkKind
+        readonly property bool wired: kind === "wired" || kind === "wired-off"
+        readonly property bool online: kind === "wired" || kind === "wifi"
+        // Wi-Fi arcs lit for the signal strength, from the inner arc out.
+        readonly property int bars: kind !== "wifi" ? 0
+            : bar.controls.wifiStrength >= 0.66 ? 3 : bar.controls.wifiStrength >= 0.33 ? 2 : 1
+        implicitWidth: 18
+        implicitHeight: 14
+        Layout.alignment: Qt.AlignVCenter
+        Accessible.role: Accessible.StaticText
+        Accessible.name: (wired ? Texts.tr("Ethernet") : Texts.tr("Wi-Fi")) + ", "
+            + Texts.tr(online ? "connected" : "disconnected")
+            + (kind === "wifi" ? ", " + Math.round(bar.controls.wifiStrength * 100) + "%" : "")
+
+        Item {
+            anchors.fill: parent
+            visible: !network.wired
+
+            Rectangle {
+                x: 9 - width / 2
+                y: 12.4 - height / 2
+                width: 2.8
+                height: 2.8
+                radius: 1.4
+                color: bar.theme.text
+                opacity: network.bars > 0 ? 1 : 0.35
+            }
+
+            Repeater {
+                model: [4.2, 7.6, 11]
+
+                Shape {
+                    id: arc
+                    required property int index
+                    required property real modelData
+                    anchors.fill: parent
+                    preferredRendererType: Shape.CurveRenderer
+                    opacity: network.bars > index ? 1 : 0.35
+
+                    ShapePath {
+                        strokeColor: bar.theme.text
+                        strokeWidth: 1.8
+                        fillColor: "transparent"
+                        capStyle: ShapePath.RoundCap
+                        PathAngleArc {
+                            centerX: 9
+                            centerY: 12.4
+                            radiusX: arc.modelData
+                            radiusY: arc.modelData
+                            startAngle: 225
+                            sweepAngle: 90
+                        }
+                    }
+                }
+            }
+        }
+
+        Shape {
+            anchors.fill: parent
+            visible: network.wired
+            preferredRendererType: Shape.CurveRenderer
+            opacity: network.online ? 1 : 0.35
+
+            ShapePath {
+                strokeColor: bar.theme.text
+                strokeWidth: 1.4
+                fillColor: "transparent"
+                joinStyle: ShapePath.RoundJoin
+                capStyle: ShapePath.RoundCap
+                startX: 6.5
+                startY: 0.8
+                PathLine { x: 11.5; y: 0.8 }
+                PathLine { x: 11.5; y: 4.8 }
+                PathLine { x: 6.5; y: 4.8 }
+                PathLine { x: 6.5; y: 0.8 }
+                PathMove { x: 9; y: 4.8 }
+                PathLine { x: 9; y: 7 }
+                PathMove { x: 3.5; y: 9.2 }
+                PathLine { x: 3.5; y: 7 }
+                PathLine { x: 14.5; y: 7 }
+                PathLine { x: 14.5; y: 9.2 }
+                PathMove { x: 1; y: 9.2 }
+                PathLine { x: 6; y: 9.2 }
+                PathLine { x: 6; y: 13.2 }
+                PathLine { x: 1; y: 13.2 }
+                PathLine { x: 1; y: 9.2 }
+                PathMove { x: 12; y: 9.2 }
+                PathLine { x: 17; y: 9.2 }
+                PathLine { x: 17; y: 13.2 }
+                PathLine { x: 12; y: 13.2 }
+                PathLine { x: 12; y: 9.2 }
+            }
+        }
+
+        // Slash across the icon while offline.
+        Shape {
+            anchors.fill: parent
+            visible: !network.online
+            preferredRendererType: Shape.CurveRenderer
+
+            ShapePath {
+                strokeColor: bar.theme.text
+                strokeWidth: 1.6
+                fillColor: "transparent"
+                capStyle: ShapePath.RoundCap
+                startX: 2.5
+                startY: 1
+                PathLine { x: 15.5; y: 13.5 }
             }
         }
     }

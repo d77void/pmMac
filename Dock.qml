@@ -168,7 +168,7 @@ PanelWindow {
         Flickable {
             id: dockScroll
             anchors.fill: parent
-            anchors.margins: 8
+            anchors.margins: 6
             clip: true
             contentWidth: Math.max(width, appsRow.implicitWidth)
             contentHeight: height
@@ -202,7 +202,7 @@ PanelWindow {
                         padding: 0
                         topInset: 4
                         bottomInset: 8
-                        width: 57
+                        width: Math.max(40, Math.round(appsRow.height * 0.94))
                         height: appsRow.height
                         hoverEnabled: true
                         Accessible.role: Accessible.Button
@@ -218,8 +218,10 @@ PanelWindow {
                         contentItem: Item {
                             IconImage {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                y: Math.max(8, parent.height - implicitSize - 10)
-                                implicitSize: Math.min(44, Math.max(16, parent.height - 20))
+                                // Keep room above the icon for the hover magnification.
+                                y: Math.max(0, parent.height - implicitSize - 9)
+                                implicitSize: Math.min(44, Math.max(16,
+                                    Math.floor((parent.height - 11) / Math.max(1, settings.dockHoverScale))))
                                 transformOrigin: Item.Bottom
                                 scale: tile.hovered ? settings.dockHoverScale : 1
                                 Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }

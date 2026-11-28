@@ -7,7 +7,7 @@ QtObject {
     property var appAliases: ({ "LibreWolf": "librewolf.desktop", "Pcmanfm": "pcmanfm.desktop" })
     property string outputName: ""
     property string wallpaperDirectory: Quickshell.env("PMMAC_WALLPAPER_DIR") || Quickshell.env("HOME") + "/Wallpaper"
-    property int dockHeight: 77
+    property int dockHeight: 64
     property real dockHoverScale: 1.20
     property bool autoHideDock: false
     property bool backgroundBlur: true
