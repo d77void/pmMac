@@ -91,9 +91,37 @@ niri msg --json event-stream
 | Ollama assistant | [Assistant.qml](../Assistant.qml), [AssistantPanel.qml](../AssistantPanel.qml) |
 | Audio, battery, brightness, and network | [Controls.qml](../Controls.qml), [ControlPanel.qml](../ControlPanel.qml), [NetworkPanel.qml](../NetworkPanel.qml), [Osd.qml](../Osd.qml) |
 | Wallpaper, colors, and interface strings | [Wallpaper.qml](../Wallpaper.qml), [wallpaper.py](../wallpaper.py), [Theme.qml](../Theme.qml), [Texts.qml](../Texts.qml) |
+| pmMac Files | [files.qml](../files.qml), [FilesWindow.qml](../FilesWindow.qml), [FilesSidebar.qml](../FilesSidebar.qml), [FilesToolbar.qml](../FilesToolbar.qml), [FilesView.qml](../FilesView.qml), [FilesOps.qml](../FilesOps.qml) |
 | Wayland session lock and PAM | [locker.qml](../locker.qml), [LockSurface.qml](../LockSurface.qml) |
 
 The dock listens to Niri's event stream. When you hide an app, pmMac moves its windows to **pmMac Hidden**. The helper records their origin for the current Niri session, and restores them to their original workspaces when those still exist. The locker runs as a separate Quickshell instance and uses the Amorphis PAM policy.
+
+## pmMac Files (preview)
+
+`files.qml` is a small file manager in pmMac's style, laid out like Dux Files: a sidebar with favorites, GTK bookmarks, mounted drives, the computer, and the trash, then a toolbar, the folder listing, and a status bar. It isn't wired into the dock or the launcher yet. Run it from the checkout or the installed copy.
+
+```sh
+qs --path "$PWD/files.qml"
+PMMAC_FILES_DIR=~/Downloads qs --path /usr/share/quickshell/pmmac/files.qml
+```
+
+It needs `gio` from GLib for the trash, `xdg-open` to open files, and coreutils. It follows pmMac's wallpaper colors, blur, and transparency settings.
+
+| Keys | Action |
+| --- | --- |
+| Enter, double-click | Open |
+| Backspace, Alt + Up | Enclosing folder |
+| Alt + Left, Alt + Right | Back and forward |
+| Ctrl + L | Type a path |
+| Ctrl + F | Search this folder |
+| Ctrl + 1, Ctrl + 2 | Icons or list |
+| Ctrl + H | Show hidden files |
+| Ctrl + C, Ctrl + X, Ctrl + V | Copy, cut, and paste |
+| Delete | Move to the trash |
+| F2, Ctrl + Shift + N | Rename, new folder |
+| Typing a name | Jump to it |
+
+A paste never overwrites anything. When a name is taken, the copy is named like `photo (2).jpg`.
 
 ## Packaging and offline installation
 
@@ -112,3 +140,4 @@ For offline installation, pass `WHITESUR_ARCHIVE=/path/to/whitesur.tar.gz` to Ma
 - [Utumno](https://github.com/dani-77/utumno/tree/a8994a68914b474559d9f4d75317ba5890031206) provided the basis for the lock surfaces and PAM conversation.
 - [Utumno's Ollama chat](https://github.com/dani-77/utumno/blob/26307c64ad9f2ff95e15d54be380a3bdb7a9fe0e/ollamachat/OllamaChat.qml) is the basis of the assistant.
 - [WhiteSur Icon Theme](https://github.com/vinceliuice/WhiteSur-icon-theme) by vinceliuice and contributors provides the icons.
+- [Dux Files](https://github.com/duxlabs-dev/dux-files/tree/da72b6d52534c148da3fb321702255ec03b04752) by Avenge Media LLC (MIT) inspired the layout and behavior of pmMac Files.

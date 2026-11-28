@@ -27,6 +27,11 @@ QtObject {
         return tinted("#101825", "surface", Math.min(1, alpha + 0.07))
     }
 
+    function withAlpha(value: color, alpha: real): color {
+        const c = Qt.color(value)
+        return Qt.rgba(c.r, c.g, c.b, alpha)
+    }
+
     function tinted(base: color, role: string, alpha: real): color {
         const color = palette?.[role] ? Qt.color(palette[role]) : base
         return Qt.rgba(base.r + (color.r - base.r) * mix,
