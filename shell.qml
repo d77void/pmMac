@@ -106,7 +106,7 @@ ShellRoot {
     // Settings.qml files from before Hot Corners existed have no hotCorners.
     HotCorners {
         screen: shell.screen
-        actions: shellSettings.hotCorners ?? ({ topLeft: "overview" })
+        actions: shellSettings.hotCorners ?? ({})
         onTriggered: action => shell.cornerAction(action)
     }
 

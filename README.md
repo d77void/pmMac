@@ -70,7 +70,7 @@ pmmac run --daemonize
 - **Wallpaper**. Open the wallpaper picker and choose an image. It starts in `~/Wallpaper`. The color intensity slider controls how much the wallpaper colors tint the shell.
 - **Clock**. Click the date or time in the top bar to switch between 24-hour and 12-hour formats. pmMac remembers your choice.
 - **Assistant**. Click the colored orb at the right end of the top bar to chat with a model running on your computer through Ollama. Pick or download a model from the list at the top. If none is installed, pmMac downloads `qwen2.5:0.5b`. Press Escape to stop a reply. Closing the panel clears the conversation and unloads the model.
-- **Hot Corners**. Rest the pointer in the top-left corner of the screen to open the Niri overview. You can give each corner an action, or none, in `Settings.qml`.
+- **Hot Corners**. They are off by default, as on macOS. Give a screen corner an action in `Settings.qml`, for example `topLeft: "overview"`, and resting the pointer there runs it.
 - **Session**. Click the pmMac icon at the left of the top bar for screen lock, suspend, and other session actions.
 
 The interface supports English and European Portuguese. The date follows your session locale.

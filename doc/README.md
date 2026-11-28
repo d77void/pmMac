@@ -24,7 +24,7 @@ Edit `Settings.qml` in the installed configuration directory. Reinstalling prese
 | `appAliases` | Maps Niri app IDs to desktop file IDs when automatic matching needs help. |
 | `outputName` | Shows the shell on a named output such as `eDP-1`. An empty value uses the first available output. Run `niri msg outputs` to see output names. |
 | `dockHeight` and `dockHoverScale` | Adjust the dock height and icon magnification. |
-| `hotCorners` | The action for each screen corner when the pointer rests there: `overview`, `launcher`, `dashboard`, `assistant`, `wallpaper`, `lock`, or `""` for none. The top-left corner opens the Niri overview by default. |
+| `hotCorners` | The action for each screen corner when the pointer rests there: `overview`, `launcher`, `dashboard`, `assistant`, `wallpaper`, `lock`, or `""` for none. All corners are off by default. |
 | `autoHideDock` | Lets the dock recede and reappear when the pointer reaches the center of the bottom edge. |
 | `backgroundBlur` and `surfaceOpacity` | Toggle the compositor blur request and adjust panel transparency. |
 | `wallpaperDirectory` | Changes the starting directory in the wallpaper picker. The default can also be set through `PMMAC_WALLPAPER_DIR`. |

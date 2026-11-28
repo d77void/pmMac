@@ -12,7 +12,7 @@ QtObject {
     property bool autoHideDock: false
     // Hot Corners: "overview", "launcher", "dashboard", "assistant",
     // "wallpaper", "lock", or "" for nothing.
-    property var hotCorners: ({ topLeft: "overview", topRight: "", bottomLeft: "", bottomRight: "" })
+    property var hotCorners: ({ topLeft: "", topRight: "", bottomLeft: "", bottomRight: "" })
     property bool backgroundBlur: true
     property real surfaceOpacity: 0.73
 }
