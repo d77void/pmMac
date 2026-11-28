@@ -27,7 +27,7 @@ Reinicia o pmMac depois de `git pull` (ou `make install`). Ver erros com `qs log
   Verifica os avisos, a Central (clique no relógio ou Mod+Ctrl+N), o calendário e o Não incomodar. Desliga antes o mako, dunst ou swaync.
 - [ ] **Relógio**: clique abre a Central; clique direito alterna 12/24 h.
 - [x] **Centro de Controlo**: A tocar agora com música a tocar e teclas multimédia.
-- [ ] **Bluetooth**: ligar e desligar dispositivos (rato, comando) a partir do painel e ver a bateria. O interruptor já aparece inteiro.
+- [x] **Bluetooth**: emparelhar, ligar, desligar e esquecer dispositivos (rato, comando) a partir do painel.
 - [ ] **Pesquisa** (Mod+Ctrl+Space): contas (`2*17+3`, `15% * 80`), ficheiros, ações. Enter numa conta copia o resultado.
 - [ ] **Emojis** (Mod+Ctrl+E): pesquisa em português, categorias e recentes. Instala o `wtype` para escrever o emoji diretamente na app.
 - [ ] **Capturas**: Mod+Shift+3, Mod+Shift+4, Mod+Shift+5 (barra e temporizador), miniatura no canto.
@@ -43,6 +43,7 @@ Reinicia o pmMac depois de `git pull` (ou `make install`). Ver erros com `qs log
 - Stacks diziam "Esta pasta está vazia" com ficheiros na pasta (o `FolderListModel` ordenado por data não avisa quando a contagem muda).
 - Stacks transbordavam por cima da Dock em vez de crescer para cima.
 - Apps com `DBusActivatable=true` (Geary, Telegram) não abriam a partir do pmMac: o `niri-pmmac.kdl` passa o ambiente do ecrã ao D-Bus no arranque (`dbus-update-activation-environment`).
+- Bluetooth: o emparelhamento falhava (adaptador não emparelhável e sem agente; o pmMac corre agora o `bluetoothctl` como agente com o painel aberto), esquecer falhava com o adaptador preso em "ligado" mas desligado, e os interruptores do Bluetooth e do Wi-Fi deixavam de seguir o estado real depois de um clique.
 - Launchpad demorava ~2 s a abrir: ícones passaram a carregar em segundo plano e a grelha só é montada quando o tamanho é conhecido.
 
 ## 4. Limpar ramos no GitHub
@@ -65,7 +66,7 @@ Depois de integrar o `tray-fix`, apaga também esse.
 
 ## 6. Limitações conhecidas
 
-- **Bluetooth**: dispositivos que pedem PIN precisam de um agente de emparelhamento (`bluetoothctl` ou Blueman).
+- **Bluetooth**: o agente do pmMac só aceita dispositivos sem PIN (ratos, comandos, auscultadores). Os que pedem PIN ou confirmação de código, como telemóveis, precisam de outro agente, como o Blueman.
 - **Bandeja**: os menus das apps usam o estilo do Qt, não o do pmMac.
 - **Launchpad**: fica por cima da Dock e da barra (decidido; o Esc fecha sempre).
 - **Apps D-Bus**: sem a linha `dbus-update-activation-environment` do `niri-pmmac.kdl` (por exemplo, se não o incluíres), apps como o Geary e o Telegram não abrem a partir do pmMac em sessões sem systemd.

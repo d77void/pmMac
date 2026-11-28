@@ -24,7 +24,7 @@ To download and install from the checkout, have Git, GNU Make, Bash, curl, tar, 
 | Network panel | NetworkManager. Add `nm-connection-editor` for advanced connection settings. |
 | Volume, brightness, and battery | PipeWire, `brightnessctl`, and UPower |
 | Notifications | Nothing extra. Stop any other notification daemon, such as mako, dunst, or swaync, since only one can run. |
-| Bluetooth | BlueZ (`bluetoothd`). Devices that ask for a PIN need a pairing agent such as `bluetoothctl` or Blueman. |
+| Bluetooth | BlueZ (`bluetoothd` and `bluetoothctl`, which pmMac runs as the pairing agent while the Bluetooth panel is open). Devices that ask for a PIN or a code to confirm need another agent, such as Blueman. |
 | Media controls | Any player that supports MPRIS, which most do |
 | Power modes and session actions | power-profiles-daemon and either elogind or systemd-logind |
 | Assistant | A local [Ollama](https://ollama.com) service and `curl`. `nvidia-smi`, `rocm-smi`, or `lspci` help suggest a model size. |

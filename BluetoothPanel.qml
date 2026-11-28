@@ -1,11 +1,12 @@
 // Bluetooth settings from Control Center: power, your devices with
 // battery levels, and nearby devices to pair. Looks for new devices
-// only while the panel is open.
+// only while the panel is open, and acts as the pairing agent meanwhile.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth
+import Quickshell.Io
 import Quickshell.Widgets
 
 ColumnLayout {
@@ -39,6 +40,16 @@ ColumnLayout {
     onPoweredChanged: {
         if (powered)
             adapter.discovering = true
+    }
+
+    // BlueZ needs a pairing agent, or most devices fail to pair with
+    // Authentication Failed. bluetoothctl acts as one while the panel is
+    // open, accepting devices that pair without a PIN.
+    Process {
+        command: ["bluetoothctl"]
+        running: true
+        stdinEnabled: true
+        onStarted: write("agent NoInputNoOutput\ndefault-agent\n")
     }
 
     RowLayout {
