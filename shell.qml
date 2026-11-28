@@ -159,7 +159,7 @@ ShellRoot {
             implicitHeight: {
                 // Control Center grows for the battery tile and Now Playing.
                 const dashboard = 402 + (controlService.hasBattery ? 76 : 0) + (controlService.player ? 112 : 0)
-                const heights = { launcher: 356, dashboard, session: 290, wallpaper: 496, network: 475, bluetooth: 475,
+                const heights = { launcher: 470, dashboard, session: 290, wallpaper: 496, network: 475, bluetooth: 475,
                                   assistant: 620, notifications: 580 }
                 return Math.max(1, Math.min(shell.screen?.height - 60 || 200, heights[shell.popup] ?? 200))
             }
@@ -176,6 +176,7 @@ ShellRoot {
         LauncherPanel {
             apps: applicationService
             theme: shellTheme
+            ui: shell
             onLaunched: shell.popup = ""
         }
     }
