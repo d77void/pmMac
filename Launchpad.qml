@@ -17,6 +17,9 @@ PanelWindow {
     property int current: 0
     property bool closing: false
     property real wheelDelta: 0
+    // Where the pointer last was, to tell its own moves from tiles sliding
+    // under a still pointer while the pages change.
+    property point lastPointer: Qt.point(-1, -1)
 
     readonly property var allApps: apps.entries.filter(entry => !entry.noDisplay)
         .sort((a, b) => a.name.localeCompare(b.name))
@@ -213,17 +216,6 @@ PanelWindow {
                     pad.current = Math.min(pad.results.length - 1, currentIndex * pad.perPage)
             }
 
-            // The wheel or a two-finger scroll flips pages.
-            WheelHandler {
-                onWheel: event => {
-                    pad.wheelDelta += event.angleDelta.y !== 0 ? -event.angleDelta.y : event.angleDelta.x
-                    if (Math.abs(pad.wheelDelta) >= 120) {
-                        pad.showPage(pages.currentIndex + (pad.wheelDelta > 0 ? 1 : -1))
-                        pad.wheelDelta = 0
-                    }
-                }
-            }
-
             delegate: Item {
                 id: page
                 required property int index
@@ -298,7 +290,13 @@ PanelWindow {
                                 height: parent.height
                                 hoverEnabled: true
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton
-                                onEntered: pad.current = tile.position
+                                onPositionChanged: mouse => {
+                                    const pointer = mapToGlobal(mouse.x, mouse.y)
+                                    if (pointer === pad.lastPointer)
+                                        return
+                                    pad.lastPointer = pointer
+                                    pad.current = tile.position
+                                }
                                 onClicked: mouse => {
                                     if (mouse.button === Qt.RightButton) {
                                         pad.current = tile.position
@@ -311,6 +309,21 @@ PanelWindow {
                             }
                         }
                     }
+                }
+            }
+        }
+
+        // The wheel or a two-finger scroll flips pages. This sits above the
+        // pages, not inside them, since the ListView takes wheel events from
+        // its children to scroll freely. It takes no clicks or hover.
+        MouseArea {
+            anchors.fill: pages
+            acceptedButtons: Qt.NoButton
+            onWheel: event => {
+                pad.wheelDelta += event.angleDelta.y !== 0 ? -event.angleDelta.y : event.angleDelta.x
+                if (Math.abs(pad.wheelDelta) >= 120) {
+                    pad.showPage(pages.currentIndex + (pad.wheelDelta > 0 ? 1 : -1))
+                    pad.wheelDelta = 0
                 }
             }
         }
