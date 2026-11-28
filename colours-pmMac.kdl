@@ -1,0 +1,98 @@
+// pmMac window look for Niri 26.04 or newer: rounded windows, soft
+// macOS-like shadows, a hairline glass border instead of a focus ring,
+// and shadows under pmMac's own panels.
+//
+// Include it after your own layout settings, for example right after
+// niri-pmmac.kdl. Settings written after this include still win.
+
+// Ask apps to leave out their own title bars and shadows, so Niri can
+// round and shade every window the same way. Restart apps after changing.
+prefer-no-csd
+
+layout {
+    gaps 12
+
+    // macOS marks the active window with its shadow, not a colored ring.
+    focus-ring {
+        off
+    }
+
+    // A 1 px light edge, like the outline of pmMac's glass panels.
+    // Included files need "on" to enable the border.
+    border {
+        on
+        width 1
+        active-color "#ffffff40"
+        inactive-color "#ffffff17"
+        urgent-color "#ff9b9b"
+    }
+
+    shadow {
+        on
+        softness 40
+        spread 2
+        offset x=0 y=14
+        color "#0000006b"
+        inactive-color "#00000038"
+    }
+
+    // Shown only when no wallpaper is set; matches pmMac's glass base.
+    background-color "#1b283c"
+}
+
+// Rounded corners for every window.
+window-rule {
+    geometry-corner-radius 12
+    clip-to-geometry true
+}
+
+// Floating windows sit above the others, so give them a deeper shadow.
+window-rule {
+    match is-floating=true
+
+    shadow {
+        softness 55
+        offset x=0 y=20
+        color "#00000080"
+    }
+}
+
+// pmMac's panels request their own blur. These rules add a matching
+// shadow under the surfaces whose window is exactly the visible panel.
+layer-rule {
+    match namespace="^pmmac-popup$"
+
+    shadow {
+        on
+        softness 30
+        spread 0
+        offset x=0 y=10
+        color "#00000059"
+    }
+    geometry-corner-radius 28
+}
+
+layer-rule {
+    match namespace="^pmmac-osd$"
+
+    shadow {
+        on
+        softness 24
+        spread 0
+        offset x=0 y=8
+        color "#0000004d"
+    }
+    geometry-corner-radius 20
+}
+
+// Slightly stronger, more vibrant blur, closer to macOS materials.
+blur {
+    passes 3
+    offset 4
+    noise 0.02
+    saturation 1.6
+}
+
+overview {
+    backdrop-color "#101825"
+}

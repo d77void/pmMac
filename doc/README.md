@@ -12,7 +12,7 @@ When Niri and Quickshell use the same config root, add this to your Niri config.
 include "../quickshell/pmmac/niri-pmmac.kdl"
 ```
 
-Use the absolute path printed by Make if Niri uses a different config location. When both a user and system copy exist, the user copy takes precedence for `-c pmmac`.
+Add `include "../quickshell/pmmac/colours-pmMac.kdl"` after it for pmMac's window look. Use the absolute paths printed by Make if Niri uses a different config location. When both a user and system copy exist, the user copy takes precedence for `-c pmmac`.
 
 ## Customize the shell
 
