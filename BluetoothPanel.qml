@@ -14,7 +14,9 @@ ColumnLayout {
     required property var theme
     required property var ui
     readonly property var adapter: Bluetooth.defaultAdapter
-    readonly property bool powered: adapter?.enabled ?? false
+    // The radio's real state: BlueZ can report Powered while the controller
+    // failed to switch on, and then nothing else works.
+    readonly property bool powered: adapter?.state === BluetoothAdapterState.Enabled
     readonly property var devices: adapter ? adapter.devices.values : []
     // Paired devices first (connected on top), then named nearby devices.
     readonly property var myDevices: devices.filter(device => device.paired || device.bonded)
@@ -66,7 +68,23 @@ ColumnLayout {
             implicitWidth: implicitIndicatorWidth
             implicitHeight: implicitIndicatorHeight
             Accessible.name: "Bluetooth"
-            onToggled: panel.adapter.enabled = checked
+            onToggled: {
+                // Stuck reporting Powered while off: switch off and on again.
+                if (checked && panel.adapter.enabled) {
+                    panel.adapter.enabled = false
+                    powerAgain.restart()
+                } else {
+                    panel.adapter.enabled = checked
+                }
+                // Toggling replaces the binding; follow the adapter again.
+                checked = Qt.binding(() => panel.powered)
+            }
+
+            Timer {
+                id: powerAgain
+                interval: 800
+                onTriggered: panel.adapter.enabled = true
+            }
 
             indicator: Rectangle {
                 x: 0
@@ -229,12 +247,15 @@ ColumnLayout {
                         row.device.disconnect()
                     else if (row.known)
                         row.device.connect()
-                    else
+                    else {
+                        // The controller refuses to bond while not pairable.
+                        panel.adapter.pairable = true
                         row.device.pair()
+                    }
                 }
             }
             Pill {
-                visible: row.known && !row.device.connected
+                visible: row.known
                 enabled: !row.busy
                 text: "×"
                 Accessible.name: Texts.tr("Forget This Device")

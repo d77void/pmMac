@@ -173,6 +173,8 @@ ColumnLayout {
                 panel.passwordNetwork = null
                 panel.message = ""
                 Networking.wifiEnabled = checked
+                // Toggling replaces the binding; follow the real state again.
+                checked = Qt.binding(() => panel.wifiEnabled)
             }
 
             // macOS-style switch: accent track when on, the knob slides right.
