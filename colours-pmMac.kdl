@@ -93,6 +93,18 @@ blur {
     saturation 1.6
 }
 
+// The window switcher (Mod+Tab or Alt+Tab, and Mod+` for windows of the
+// same app, like Command-Tab and Command-`): a rounded glass highlight in
+// pmMac's accent around the chosen window.
+recent-windows {
+    highlight {
+        active-color "#9fe2dd80"
+        urgent-color "#ff9b9b99"
+        padding 24
+        corner-radius 18
+    }
+}
+
 overview {
     backdrop-color "#101825"
 }
