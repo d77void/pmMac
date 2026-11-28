@@ -2,13 +2,12 @@
 
 O que ainda falta fazer no pmMac. Tudo o que está no `main` passou nas verificações automáticas (configuração do Niri, sintaxe dos QML, traduções e `qmldir`), mas **ainda não foi testado no ecrã**.
 
-## 1. Ramo por integrar
+## 1. Clique esquerdo na bandeja
 
-- [ ] **`tray-fix`**: clique esquerdo nos ícones da bandeja abre a app de forma fiável. **Ainda não funciona**, não integrar.
-  - O clique direito (menu da app) já funciona no `main`: faltava o `//@ pragma UseQApplication` no `shell.qml`.
-  - O Steam usa o protocolo Ayatana e não tem ação "abrir", só o menu. O ramo devia abrir o menu ao fim de 0,7 s nesses casos, mas no ecrã não acontece. Falta perceber porquê (próximo passo: registar no `qs log` o que o recurso de 0,7 s vê).
+- [ ] Clique esquerdo nos ícones da bandeja abre a app de forma fiável. **Ainda não funciona** com o Steam.
+  - O clique direito (menu da app) já funciona: faltava o `//@ pragma UseQApplication` no `shell.qml`.
+  - O Steam usa o protocolo Ayatana e não tem ação "abrir", só o menu. Uma tentativa (focar a janela pelo Niri, ou abrir o menu ao fim de 0,7 s quando não aparece janela) não abriu nada no ecrã e ficou por perceber porquê. O ramo `tray-fix` foi apagado; o commit continua recuperável com `git show dd2c0ed` enquanto o Git não o limpar.
   - Alternativa simples: o clique esquerdo abre sempre o menu quando a app não tem janela.
-  - O ramo precisa de `git rebase main` antes de integrar.
 
 ## 2. Testar no ecrã
 
@@ -46,25 +45,14 @@ Reinicia o pmMac depois de `git pull` (ou `make install`). Ver erros com `qs log
 - Bluetooth: o emparelhamento falhava (adaptador não emparelhável e sem agente; o pmMac corre agora o `bluetoothctl` como agente com o painel aberto), esquecer falhava com o adaptador preso em "ligado" mas desligado, e os interruptores do Bluetooth e do Wi-Fi deixavam de seguir o estado real depois de um clique.
 - Launchpad demorava ~2 s a abrir: ícones passaram a carregar em segundo plano e a grelha só é montada quando o tamanho é conhecido.
 
-## 4. Limpar ramos no GitHub
-
-Estes já estão no `main` e podem ser apagados (a sessão do Claude não tem permissão para apagar ramos):
-
-```sh
-git push origin --delete launchpad notifications control-center quicklook spotlight \
-    hot-corners screenshot tray calendar stacks emoji app-switcher
-```
-
-Depois de integrar o `tray-fix`, apaga também esse.
-
-## 5. Próximas funcionalidades
+## 4. Próximas funcionalidades
 
 - [ ] **Contador de notificações nos ícones da Dock**, como os números vermelhos do macOS. As notificações já guardam a app (`desktopEntry`, `appName`).
 - [ ] **Eventos no calendário** a partir do `khal` ou de ficheiros `.ics`.
 - [ ] **Night Shift** no Centro de Controlo, com o `wlsunset` ou o `gammastep`.
 - [ ] **Modo claro** (Aspeto claro/escuro). O `Theme.qml` só tem cores escuras.
 
-## 6. Limitações conhecidas
+## 5. Limitações conhecidas
 
 - **Bluetooth**: o agente do pmMac só aceita dispositivos sem PIN (ratos, comandos, auscultadores). Os que pedem PIN ou confirmação de código, como telemóveis, precisam de outro agente, como o Blueman.
 - **Bandeja**: os menus das apps usam o estilo do Qt, não o do pmMac.
