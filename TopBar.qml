@@ -4,6 +4,8 @@ import QtQuick.Layouts
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.SystemTray
+import Quickshell.Widgets
 import Quickshell.Wayland
 
 PanelWindow {
@@ -128,6 +130,15 @@ PanelWindow {
             }
             BarButton { text: Texts.tr("Search"); onClicked: bar.ui.togglePopup("launcher") }
             BarButton { text: Texts.tr("Controls"); onClicked: bar.ui.togglePopup("dashboard") }
+            // Background apps' icons (system tray), like the macOS menu bar extras.
+            // Passive items stay hidden until they need attention.
+            Repeater {
+                model: ScriptModel {
+                    values: SystemTray.items.values.filter(item => item.status !== Status.Passive)
+                }
+                TrayButton {}
+            }
+
             NetworkIcon {
                 visible: bar.controls.networkKind !== ""
                 Layout.leftMargin: 4
@@ -575,6 +586,64 @@ PanelWindow {
             font.family: bar.theme.font
             font.pixelSize: 12
         }
+    }
+
+    // One tray icon. Click activates the app (or opens its menu when that
+    // is all it has), right-click opens its menu, middle-click is the
+    // app's secondary action, and scrolling is passed on.
+    component TrayButton: Item {
+        id: tray
+        required property var modelData
+        implicitWidth: 24
+        Layout.fillHeight: true
+        Accessible.role: Accessible.Button
+        Accessible.name: modelData.tooltipTitle || modelData.title || modelData.id
+
+        Rectangle {
+            anchors.centerIn: parent
+            width: 24
+            height: 22
+            radius: 8
+            color: trayMouse.containsMouse || menu.visible ? bar.theme.raised : "transparent"
+        }
+
+        IconImage {
+            anchors.centerIn: parent
+            implicitSize: 16
+            source: tray.modelData.icon
+        }
+
+        QsMenuAnchor {
+            id: menu
+            menu: tray.modelData.menu
+            anchor.item: tray
+            anchor.edges: Edges.Bottom
+            anchor.gravity: Edges.Bottom
+            anchor.margins.top: 6
+        }
+
+        MouseArea {
+            id: trayMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+            onClicked: mouse => {
+                if (mouse.button === Qt.MiddleButton)
+                    tray.modelData.secondaryActivate()
+                else if ((mouse.button === Qt.RightButton || tray.modelData.onlyMenu) && tray.modelData.hasMenu)
+                    menu.open()
+                else
+                    tray.modelData.activate()
+            }
+            onWheel: wheel => {
+                const horizontal = wheel.angleDelta.x !== 0
+                tray.modelData.scroll(horizontal ? wheel.angleDelta.x : wheel.angleDelta.y, horizontal)
+            }
+        }
+
+        ToolTip.visible: trayMouse.containsMouse && !menu.visible && (modelData.tooltipTitle || modelData.title) !== ""
+        ToolTip.delay: 700
+        ToolTip.text: modelData.tooltipTitle || modelData.title
     }
 
     component BarButton: Button {
