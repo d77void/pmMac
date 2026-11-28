@@ -1,4 +1,8 @@
 // Include this after shell-specific key bindings when using pmMac at login.
+// Apps that start through D-Bus activation, such as Geary or Telegram opened
+// from pmMac, inherit the session bus's environment, which on sessions
+// without systemd lacks the Wayland display, so they fail to open.
+spawn-at-startup "dbus-update-activation-environment" "WAYLAND_DISPLAY" "DISPLAY" "XDG_CURRENT_DESKTOP" "XDG_SESSION_TYPE" "NIRI_SOCKET"
 spawn-at-startup "pmmac" "run"
 
 binds {
