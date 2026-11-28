@@ -143,20 +143,47 @@ FloatingWindow {
         selected = next
     }
 
+    // Copy and Cut put the files on the system clipboard, so other apps
+    // can paste them. Whether they were cut is only known here.
     function copySelection(move: bool): void {
         if (selectedPaths.length) {
             clipboard = { paths: selectedPaths, move: move }
+            ops.copyToClipboard(selectedPaths)
             message = (move ? Texts.tr("%1 item(s) ready to move") : Texts.tr("%1 item(s) copied"))
                 .arg(selectedPaths.length)
         }
     }
 
     function pasteHere(): void {
-        if (!clipboard.paths.length || inTrash)
+        if (!inTrash)
+            ops.readClipboard()
+    }
+
+    // Paste what's on the clipboard, whichever app put it there. Files cut
+    // here are moved as long as the clipboard still holds them.
+    function pasteFromClipboard(action: string, paths): void {
+        if (!paths.length) {
+            message = Texts.tr("There are no files to paste.")
             return
-        ops.paste(clipboard.paths, path, clipboard.move)
-        if (clipboard.move)
+        }
+        const sameAsCut = clipboard.move && clipboard.paths.length === paths.length
+            && clipboard.paths.every((p, i) => p === paths[i])
+        const move = action === "cut" || sameAsCut
+        if (move)
             clipboard = { paths: [], move: false }
+        transfer(paths, move)
+    }
+
+    // Copy or move into this folder, asking first when names are taken.
+    function transfer(paths, move: bool): void {
+        const names = {}
+        for (const entry of entries)
+            names[entry.name] = true
+        const conflicts = paths.filter(p => parentOf(p) !== path && names[p.slice(p.lastIndexOf("/") + 1)])
+        if (conflicts.length)
+            conflict.ask(paths, move, conflicts)
+        else
+            ops.paste(paths, path, move, "both")
     }
 
     // Items already in the Trash can only be deleted for good.
@@ -242,6 +269,7 @@ FloatingWindow {
         id: ops
         onFailed: message => window.message = message
         onAppsFound: (mime, defaultId, ids) => openWith.show(mime, defaultId, ids)
+        onClipboardRead: (action, paths) => window.pasteFromClipboard(action, paths)
         onPathChecked: (target, isDirectory) => {
             if (isDirectory)
                 window.navigate(target, false)
@@ -344,10 +372,60 @@ FloatingWindow {
                             font.pixelSize: 12
                         }
                         BusyIndicator {
-                            visible: ops.busy
-                            running: ops.busy
+                            visible: ops.busy && ops.progress < 0
+                            running: visible
                             implicitWidth: 16
                             implicitHeight: 16
+                        }
+                        // Copy or move in progress, with a way to stop it.
+                        Label {
+                            visible: ops.progress >= 0
+                            text: Texts.tr("%1: %2 of %3").arg(ops.currentJob)
+                                .arg(listing.formatSize(ops.progressDone + ops.progressCurrent))
+                                .arg(listing.formatSize(ops.progressTotal))
+                            color: window.theme.muted
+                            font.family: window.theme.font
+                            font.pixelSize: 12
+                        }
+                        ProgressBar {
+                            id: progressBar
+                            visible: ops.progress >= 0
+                            Layout.preferredWidth: 110
+                            value: Math.max(0, ops.progress)
+                            background: Rectangle {
+                                implicitHeight: 5
+                                radius: 3
+                                color: window.theme.raised
+                            }
+                            contentItem: Item {
+                                implicitHeight: 5
+                                Rectangle {
+                                    width: progressBar.visualPosition * parent.width
+                                    height: parent.height
+                                    radius: 3
+                                    color: window.theme.accent
+                                }
+                            }
+                        }
+                        ToolButton {
+                            visible: ops.busy && ops.currentJob !== ""
+                            implicitWidth: 22
+                            implicitHeight: 22
+                            text: "✕"
+                            ToolTip.visible: hovered
+                            ToolTip.text: Texts.tr("Cancel")
+                            onClicked: ops.cancel()
+                            contentItem: Label {
+                                text: parent.text
+                                color: window.theme.muted
+                                font.pixelSize: 11
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                            background: Rectangle {
+                                radius: height / 2
+                                color: parent.hovered ? window.theme.raised : "transparent"
+                            }
                         }
                         // In the Trash, the free space gives way to Empty Trash.
                         Button {
@@ -398,7 +476,7 @@ FloatingWindow {
         FilesMenuItem { text: Texts.tr("Rename…"); shown: !window.inTrash; allowed: contextMenu.single !== null; onTriggered: nameDialog.ask("rename", contextMenu.single.path) }
         FilesMenuItem { text: Texts.tr("Copy"); shown: !window.inTrash; allowed: contextMenu.hasSelection; onTriggered: window.copySelection(false) }
         FilesMenuItem { text: Texts.tr("Cut"); shown: !window.inTrash; allowed: contextMenu.hasSelection; onTriggered: window.copySelection(true) }
-        FilesMenuItem { text: Texts.tr("Paste"); shown: !window.inTrash; allowed: window.clipboard.paths.length > 0; onTriggered: window.pasteHere() }
+        FilesMenuItem { text: Texts.tr("Paste"); shown: !window.inTrash; onTriggered: window.pasteHere() }
         FilesMenuItem { text: Texts.tr("Copy Path"); allowed: contextMenu.hasSelection; onTriggered: Quickshell.clipboardText = window.selectedPaths.join("\n") }
         MenuSeparator {}
         FilesMenuItem { text: Texts.tr("Open Terminal Here"); shown: !window.inTrash; onTriggered: ops.openTerminal(window.path) }
@@ -655,6 +733,68 @@ FloatingWindow {
                 sequences: ["Return", "Enter"]
                 enabled: openWith.opened
                 onActivated: openWith.accept()
+            }
+        }
+    }
+
+    // ── Name conflicts on paste or drop ──────────────────
+    Popup {
+        id: conflict
+        property var paths: []
+        property bool move: false
+        property var conflicts: []
+
+        function ask(paths, move: bool, conflicts): void {
+            conflict.paths = paths
+            conflict.move = move
+            conflict.conflicts = conflicts
+            open()
+        }
+
+        function choose(policy: string): void {
+            ops.paste(paths, window.path, move, policy)
+            close()
+        }
+
+        x: (window.width - width) / 2
+        y: (window.height - height) / 3
+        width: 380
+        modal: true
+        focus: true
+        padding: 16
+        onOpened: keepBoth.forceActiveFocus()
+        onClosed: listing.forceActiveFocus()
+        background: Rectangle {
+            radius: 18
+            color: window.theme.glassBase(Math.min(1, window.theme.opacity + 0.22))
+            border.color: window.theme.outline
+        }
+        contentItem: ColumnLayout {
+            spacing: 12
+            Label {
+                Layout.fillWidth: true
+                text: conflict.conflicts.length === 1
+                    ? Texts.tr("“%1” already exists in this folder.").arg(window.displayName(conflict.conflicts[0] ?? ""))
+                    : Texts.tr("%1 items already exist in this folder.").arg(conflict.conflicts.length)
+                wrapMode: Text.WordWrap
+                color: window.theme.text
+                font.family: window.theme.font
+                font.pixelSize: 14
+            }
+            Label {
+                Layout.fillWidth: true
+                text: Texts.tr("Replacing deletes what's there now.")
+                wrapMode: Text.WordWrap
+                color: window.theme.muted
+                font.family: window.theme.font
+                font.pixelSize: 12
+            }
+            RowLayout {
+                Layout.alignment: Qt.AlignRight
+                spacing: 8
+                FilesButton { text: Texts.tr("Skip"); onClicked: conflict.choose("skip") }
+                FilesButton { text: Texts.tr("Replace"); danger: true; onClicked: conflict.choose("replace") }
+                FilesButton { id: keepBoth; text: Texts.tr("Keep Both"); accent: true; onClicked: conflict.choose("both") }
             }
         }
     }

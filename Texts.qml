@@ -16,14 +16,18 @@ QtObject {
     }
     readonly property var dateLocale: Qt.locale(localeName("LC_TIME"))
     readonly property var portuguese: ({
+        "%1 items already exist in this folder.": "%1 itens já existem nesta pasta.",
         "%1 remaining": "%1 restantes",
         "%1 until full": "%1 até à carga completa",
+        "%1: %2 of %3": "%1: %2 de %3",
         "(+%1 more)": "(+%1)",
+        "A folder can't be replaced by something inside it.": "Uma pasta não pode ser substituída por algo que está dentro dela.",
         "Advanced settings": "Definições avançadas",
         "Always use for %1 files": "Usar sempre para ficheiros %1",
         "Back": "Voltar",
         "Cable unplugged": "Cabo desligado",
         "Cancel": "Cancelar",
+        "Cancelled": "Cancelado",
         "Check the Wi-Fi password and try again.": "Confirma a palavra-passe da rede Wi-Fi e tenta novamente.",
         "Connect": "Ligar",
         "Could not connect. Check the network and try again.": "Não foi possível ligar. Verifica a rede e tenta novamente.",
@@ -31,6 +35,7 @@ QtObject {
         "Default": "Predefinida",
         "Disconnect": "Desligar",
         "Eject": "Ejetar",
+        "Keep Both": "Manter ambos",
         "Looking for Wi-Fi networks…": "A procurar redes Wi-Fi…",
         "Mount": "Montar",
         "NetworkManager unavailable": "NetworkManager indisponível",
@@ -43,10 +48,14 @@ QtObject {
         "Open “%1” with": "Abrir “%1” com",
         "Please wait…": "Aguarda…",
         "Put Back": "Restaurar",
+        "Replace": "Substituir",
+        "Replacing deletes what's there now.": "Substituir apaga o que lá está agora.",
         "Saved": "Guardada",
         "Secured": "Protegida",
+        "Skip": "Saltar",
         "The application wasn't found.": "A aplicação não foi encontrada.",
         "The connection took too long. Try again.": "A ligação demorou demasiado tempo. Tenta novamente.",
+        "There are no files to paste.": "Não há ficheiros para colar.",
         "This network needs an advanced connection profile.": "Esta rede precisa de um perfil de ligação avançado.",
         "Wi-Fi is blocked by a hardware switch": "O Wi-Fi está bloqueado pelo interruptor do equipamento",
         "Wi-Fi is off": "Wi-Fi desligado",
@@ -196,7 +205,8 @@ QtObject {
         "connecting": "A ligar",
         "disconnected": "Desligada",
         "disconnecting": "A desligar",
-        "unknown": "Desconhecida"
+        "unknown": "Desconhecida",
+        "“%1” already exists in this folder.": "“%1” já existe nesta pasta."
     })
 
     function localeName(category: string): string {

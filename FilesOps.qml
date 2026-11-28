@@ -11,35 +11,95 @@ Scope {
     property var queue: []
     property string freeSpace: ""
     readonly property bool busy: worker.running || queue.length > 0
+    readonly property string currentJob: worker.running ? worker.label : ""
+
+    // Progress of the running copy or move, in bytes; -1 when unknown.
+    property real progressTotal: 0
+    property real progressDone: 0
+    property real progressCurrent: 0
+    property string progressItem: ""
+    readonly property real progress: worker.running && progressTotal > 0
+        ? Math.min(1, (progressDone + progressCurrent) / progressTotal) : -1
 
     signal failed(string message)
     signal pathChecked(string path, bool isDirectory)
     signal appsFound(string mime, string defaultId, var ids)
     signal mounted(string device, string mountPoint)
     signal devicesChanged()
+    signal clipboardRead(string action, var paths)
 
-    // Copies or moves into a folder, renaming to "name (2)" when the name
-    // is taken. Refuses to put a folder inside itself.
+    // Copies or moves into a folder. When a name is taken, the policy
+    // decides: "both" renames to "name (2)", "skip" leaves the item out,
+    // "replace" deletes the existing one first. A copy into the folder it
+    // came from always keeps both. Refuses to put a folder inside itself.
+    // Prints "pmmac:total BYTES", then "pmmac:item BYTES DEST" and
+    // "pmmac:done BYTES" around each item, for the progress bar.
     readonly property string pasteScript: `
-        dir=$1; mode=$2; shift 2
+        dir=$1; mode=$2; policy=$3; shift 3
+        total=$(du -scb -- "$@" 2>/dev/null | tail -n 1 | cut -f1)
+        echo "pmmac:total \${total:-0}"
+        child=; dest=
+        cancel() {
+            if [ -n "$child" ]; then kill "$child" 2>/dev/null; wait "$child" 2>/dev/null; fi
+            # A cancelled copy leaves nothing half done. A moved file that
+            # is still at its source was not moved yet, so its copy goes
+            # too. A moved folder may already be half gone from its
+            # source, so its destination stays.
+            if [ -n "$dest" ]; then
+                if [ "$mode" = copy ]; then
+                    rm -rf -- "$dest"
+                elif [ -f "$src" ] && [ ! -L "$src" ] && [ ! "$src" -ef "$dest" ]; then
+                    rm -f -- "$dest"
+                fi
+            fi
+            exit 130
+        }
+        trap cancel TERM INT
         for src; do
             case "$dir/" in "$src/"*) echo "pmmac:into-itself" >&2; exit 4;; esac
             name=\${src##*/}
             [ "$mode" = move ] && [ "\${src%/*}" = "$dir" ] && continue
+            size=$(du -sb -- "$src" 2>/dev/null | cut -f1)
             dest=$dir/$name
             if [ -e "$dest" ] || [ -L "$dest" ]; then
-                stem=$name; ext=
-                if [ ! -d "$src" ]; then
-                    case $name in
-                        ?*.*) stem=\${name%.*}; ext=.\${name##*.} ;;
-                    esac
+                if [ "$src" -ef "$dest" ] || [ "$policy" = both ]; then
+                    stem=$name; ext=
+                    if [ ! -d "$src" ]; then
+                        case $name in
+                            ?*.*) stem=\${name%.*}; ext=.\${name##*.} ;;
+                        esac
+                    fi
+                    n=2
+                    while [ -e "$dir/$stem ($n)$ext" ] || [ -L "$dir/$stem ($n)$ext" ]; do n=$((n + 1)); done
+                    dest="$dir/$stem ($n)$ext"
+                elif [ "$policy" = skip ]; then
+                    dest=
+                    echo "pmmac:done \${size:-0}"
+                    continue
+                else
+                    case "$src/" in "$dest/"*) echo "pmmac:replace-parent" >&2; exit 6;; esac
+                    rm -rf -- "$dest" || exit 1
                 fi
-                n=2
-                while [ -e "$dir/$stem ($n)$ext" ] || [ -L "$dir/$stem ($n)$ext" ]; do n=$((n + 1)); done
-                dest="$dir/$stem ($n)$ext"
             fi
-            if [ "$mode" = move ]; then mv -- "$src" "$dest"; else cp -a -- "$src" "$dest"; fi || exit 1
+            echo "pmmac:item \${size:-0} $dest"
+            if [ "$mode" = move ]; then mv -- "$src" "$dest" & else cp -a -- "$src" "$dest" & fi
+            child=$!
+            wait "$child" || exit 1
+            child=; dest=
+            echo "pmmac:done \${size:-0}"
         done`
+
+    // The clipboard as "copy" or "cut" on the first line, then file URIs.
+    // GNOME and Xfce file managers say whether they cut; anything else
+    // offering a URI list counts as a copy.
+    readonly property string clipboardScript: `
+        types=$(wl-paste --list-types 2>/dev/null) || exit 0
+        if printf '%s\\n' "$types" | grep -qx 'x-special/gnome-copied-files'; then
+            wl-paste --no-newline --type x-special/gnome-copied-files
+        elif printf '%s\\n' "$types" | grep -qx 'text/uri-list'; then
+            echo copy
+            wl-paste --no-newline --type text/uri-list
+        fi`
 
     readonly property string renameScript: `
         if [ -e "$2" ] || [ -L "$2" ]; then echo "pmmac:exists" >&2; exit 3; fi
@@ -111,6 +171,10 @@ Scope {
         queue = queue.slice(1)
         worker.label = job.label
         worker.errors = ""
+        progressTotal = 0
+        progressDone = 0
+        progressCurrent = 0
+        progressItem = ""
         worker.exec(job.command)
     }
 
@@ -171,10 +235,31 @@ Scope {
         run(Texts.tr("Rename"), ["sh", "-c", renameScript, "sh", path, directory.replace(/\/$/, "") + "/" + name])
     }
 
-    function paste(paths, directory, move): void {
+    function paste(paths, directory, move, policy): void {
         if (paths.length)
             run(move ? Texts.tr("Move") : Texts.tr("Copy"),
-                ["sh", "-c", pasteScript, "sh", directory, move ? "move" : "copy"].concat(paths))
+                ["sh", "-c", pasteScript, "sh", directory, move ? "move" : "copy", policy || "both"].concat(paths))
+    }
+
+    // Stops the running job. The script cleans up after itself.
+    function cancel(): void {
+        if (worker.running)
+            worker.signal(15)
+    }
+
+    function fileUri(path): string {
+        return "file://" + path.split("/").map(encodeURIComponent).join("/")
+    }
+
+    // Offer the files to every application as a URI list.
+    function copyToClipboard(paths): void {
+        Quickshell.execDetached(["sh", "-c", 'printf "%s\\r\\n" "$@" | wl-copy --type text/uri-list', "sh"]
+            .concat(paths.map(fileUri)))
+    }
+
+    function readClipboard(): void {
+        if (!clipboard.running)
+            clipboard.exec(["sh", "-c", clipboardScript])
     }
 
     function open(path): void {
@@ -200,6 +285,21 @@ Scope {
         id: worker
         property string label: ""
         property string errors: ""
+        stdout: SplitParser {
+            onRead: line => {
+                const parts = line.split(" ")
+                if (parts[0] === "pmmac:total") {
+                    ops.progressTotal = Number(parts[1]) || 0
+                } else if (parts[0] === "pmmac:item") {
+                    ops.progressCurrent = 0
+                    ops.progressItem = parts.slice(2).join(" ")
+                } else if (parts[0] === "pmmac:done") {
+                    ops.progressDone += Number(parts[1]) || 0
+                    ops.progressCurrent = 0
+                    ops.progressItem = ""
+                }
+            }
+        }
         stderr: SplitParser {
             onRead: line => worker.errors += line + "\n"
         }
@@ -212,6 +312,10 @@ Scope {
                     detail = Texts.tr("A folder can't be copied or moved into itself.")
                 else if (code === 5 || detail === "pmmac:no-app")
                     detail = Texts.tr("The application wasn't found.")
+                else if (code === 6 || detail === "pmmac:replace-parent")
+                    detail = Texts.tr("A folder can't be replaced by something inside it.")
+                else if (code === 130 || code === 143)
+                    detail = Texts.tr("Cancelled")
                 ops.failed(worker.label + (detail ? ": " + detail : ""))
             }
             if (worker.label === Texts.tr("Eject"))
@@ -226,6 +330,47 @@ Scope {
             onStreamFinished: {
                 const lines = text.trim().split("\n")
                 ops.freeSpace = lines.length > 1 ? lines[1].trim() : ""
+            }
+        }
+    }
+
+    // While a big item is copied, measure how much of it has arrived.
+    Timer {
+        interval: 800
+        repeat: true
+        running: worker.running && ops.progressItem !== "" && ops.progressTotal > 0
+        onTriggered: {
+            if (!sizer.running)
+                sizer.exec(["du", "-sb", "--", ops.progressItem])
+        }
+    }
+
+    Process {
+        id: sizer
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const bytes = Number(text.split("\t")[0])
+                if (worker.running && ops.progressItem && bytes >= 0)
+                    ops.progressCurrent = bytes
+            }
+        }
+    }
+
+    Process {
+        id: clipboard
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean)
+                const action = lines.length && (lines[0] === "cut" || lines[0] === "copy") ? lines.shift() : "copy"
+                const paths = []
+                for (const line of lines) {
+                    if (!line.startsWith("file://"))
+                        continue
+                    let path = line.slice(7).replace(/^[^/]*/, "")
+                    try { path = decodeURIComponent(path) } catch (error) { continue }
+                    paths.push(path.length > 1 ? path.replace(/\/+$/, "") : path)
+                }
+                ops.clipboardRead(action, paths)
             }
         }
     }
