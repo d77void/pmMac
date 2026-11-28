@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Effects
 import QtQuick.Layouts
 import Qt.labs.folderlistmodel
 import Quickshell
@@ -57,11 +58,16 @@ Item {
             return { name: label || path, path: path, icon: "folder" }
         })
 
-    // Drives mounted by udisks under /run/media/$USER.
+    // Drives mounted by udisks under /run/media/$USER. When that folder
+    // doesn't exist, FolderListModel lists the working directory instead,
+    // so keep only entries that really live under it.
     readonly property var devices: {
         const list = []
-        for (let i = 0; i < media.count; i++)
-            list.push({ name: media.get(i, "fileName"), path: media.get(i, "filePath"), icon: "drive-removable-media" })
+        for (let i = 0; i < media.count; i++) {
+            const path = media.get(i, "filePath")
+            if (path.startsWith(mediaPath + "/"))
+                list.push({ name: media.get(i, "fileName"), path: path, icon: "drive-removable-media" })
+        }
         return list
     }
 
@@ -152,9 +158,17 @@ Item {
 
         contentItem: RowLayout {
             spacing: 8
+            // WhiteSur's small place icons are dark gray, made for light
+            // sidebars; paint them in the accent color like Finder does.
             IconImage {
                 implicitSize: 16
                 source: Quickshell.iconPath(place.modelData.icon, "folder")
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    brightness: 1
+                    colorization: 1
+                    colorizationColor: sidebar.theme.accent
+                }
             }
             Label {
                 Layout.fillWidth: true

@@ -98,11 +98,11 @@ The dock listens to Niri's event stream. When you hide an app, pmMac moves its w
 
 ## pmMac Files (preview)
 
-`files.qml` is a small file manager in pmMac's style, laid out like Dux Files: a sidebar with favorites, GTK bookmarks, mounted drives, the computer, and the trash, then a toolbar, the folder listing, and a status bar. It isn't wired into the dock or the launcher yet. Run it from the checkout or the installed copy.
+`files.qml` is a small file manager in pmMac's style, laid out like Dux Files: a sidebar with favorites, GTK bookmarks, mounted drives, the computer, and the trash, then a toolbar, the folder listing, and a status bar. `make install` adds a **Files** entry to the launcher. Start it from there, with `pmmac files [folder]`, or straight from the checkout.
 
 ```sh
+pmmac files ~/Downloads
 qs --path "$PWD/files.qml"
-PMMAC_FILES_DIR=~/Downloads qs --path /usr/share/quickshell/pmmac/files.qml
 ```
 
 It needs `gio` from GLib for the trash, `xdg-open` to open files, and coreutils. It follows pmMac's wallpaper colors, blur, and transparency settings.

@@ -15,8 +15,18 @@ case "${1:-run}" in
     lock)
         exec qs ipc -c pmmac call lockscreen lock
         ;;
+    files)
+        [ -z "${2:-}" ] || export PMMAC_FILES_DIR="$(realpath -- "$2")"
+        for dir in "${XDG_CONFIG_HOME:-$HOME/.config}" $(printf '%s' "$XDG_CONFIG_DIRS" | tr ':' ' '); do
+            if [ -f "$dir/quickshell/pmmac/files.qml" ]; then
+                exec qs --path "$dir/quickshell/pmmac/files.qml"
+            fi
+        done
+        printf '%s\n' 'pmMac Files is not installed.' >&2
+        exit 1
+        ;;
     *)
-        printf '%s\n' 'Usage: pmmac [run|launcher|dashboard|wallpaper|session|overview|lock]' >&2
+        printf '%s\n' 'Usage: pmmac [run|launcher|dashboard|wallpaper|session|overview|lock|files [folder]]' >&2
         exit 2
         ;;
 esac

@@ -7,6 +7,7 @@ DATA_HOME ?= $(PREFIX)/share
 
 PMMAC_CONFIG_DIR := $(DESTDIR)$(CONFIG_HOME)/quickshell/pmmac
 PMMAC_COMMAND := $(DESTDIR)$(BINDIR)/pmmac
+PMMAC_DESKTOP_FILE := $(DESTDIR)$(DATA_HOME)/applications/pmmac-files.desktop
 PMMAC_ICON_DIR := $(DESTDIR)$(DATA_HOME)/icons/WhiteSur-pmMac
 SHELL_FILES := $(filter-out Settings.qml,$(wildcard *.qml)) qmldir matugen.toml \
 	wallpaper.py window-state.py terminal.sh niri-pmmac.kdl colours-pmMac.kdl LICENSE
@@ -44,6 +45,7 @@ install: install-icons
 		if [ ! "$(PMMAC_COMMAND)" -ef pmmac ]; then \
 			install -D -m 755 -- pmmac "$(PMMAC_COMMAND)"; \
 		fi; \
+		install -D -m 644 -- pmmac-files.desktop "$(PMMAC_DESKTOP_FILE)"; \
 		printf 'pmMac installed. Niri include: %s/niri-pmmac.kdl\n' "$$config_dir"
 
 install-user:

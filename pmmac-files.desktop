@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Files
+Name[pt]=Ficheiros
+Comment=Browse files in pmMac's style
+Comment[pt]=Explorar ficheiros ao estilo do pmMac
+Exec=pmmac files %f
+Icon=system-file-manager
+Terminal=false
+Categories=System;FileManager;

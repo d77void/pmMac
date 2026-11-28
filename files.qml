@@ -1,5 +1,6 @@
 //@ pragma IconTheme WhiteSur-pmMac
 //@ pragma StateDir $BASE/pmmac
+//@ pragma AppId pmmac-files
 // pmMac Files: a small file manager in pmMac's style, laid out like
 // Dux Files (sidebar, toolbar, listing, status bar). Run it with
 //   qs --path /usr/share/quickshell/pmmac/files.qml
