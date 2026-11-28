@@ -334,6 +334,27 @@ FloatingWindow {
                             implicitWidth: 16
                             implicitHeight: 16
                         }
+                        // In the Trash, the free space gives way to Empty Trash.
+                        Button {
+                            id: emptyTrash
+                            visible: window.inTrash
+                            enabled: window.entries.length > 0
+                            text: Texts.tr("Empty Trash")
+                            horizontalPadding: 10
+                            verticalPadding: 2
+                            onClicked: window.askEmptyTrash()
+                            contentItem: Label {
+                                text: emptyTrash.text
+                                color: emptyTrash.enabled ? window.theme.danger : window.theme.muted
+                                font.family: window.theme.font
+                                font.pixelSize: 12
+                            }
+                            background: Rectangle {
+                                radius: height / 2
+                                color: emptyTrash.hovered ? window.theme.raised : "transparent"
+                                border.color: "#16ffffff"
+                            }
+                        }
                         Label {
                             visible: ops.freeSpace !== "" && !window.inTrash
                             text: Texts.tr("%1 available").arg(ops.freeSpace)

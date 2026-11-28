@@ -67,9 +67,11 @@ Item {
         BarTool { glyph: "›"; tip: Texts.tr("Forward"); enabled: toolbar.files.forward.length > 0; onClicked: toolbar.files.goForward() }
         BarTool { glyph: "⌃"; tip: Texts.tr("Enclosing Folder"); enabled: toolbar.files.path !== "/"; onClicked: toolbar.files.goUp() }
 
-        // Breadcrumb, or a text field while editing the path.
+        // Breadcrumb, or a text field while editing the path. It keeps
+        // room for the current folder's name; the search field gives way.
         Item {
             Layout.fillWidth: true
+            Layout.minimumWidth: Math.min(crumbRow.implicitWidth, 150)
             Layout.fillHeight: true
             Layout.leftMargin: 6
 
@@ -81,7 +83,10 @@ Item {
                 clip: true
                 flickableDirection: Flickable.HorizontalFlick
                 boundsBehavior: Flickable.StopAtBounds
-                onContentWidthChanged: contentX = Math.max(0, contentWidth - width)
+                // Keep the current folder, at the end, in view.
+                function showEnd(): void { contentX = Math.max(0, contentWidth - width) }
+                onContentWidthChanged: showEnd()
+                onWidthChanged: showEnd()
 
                 // A click beside the breadcrumb edits the path.
                 MouseArea {
@@ -166,27 +171,6 @@ Item {
             }
         }
 
-        Button {
-            id: emptyTrash
-            visible: toolbar.files.inTrash
-            enabled: toolbar.files.entries.length > 0
-            text: Texts.tr("Empty Trash")
-            horizontalPadding: 12
-            verticalPadding: 5
-            onClicked: toolbar.files.askEmptyTrash()
-            contentItem: Label {
-                text: emptyTrash.text
-                color: emptyTrash.enabled ? toolbar.theme.danger : toolbar.theme.muted
-                font.family: toolbar.theme.font
-                font.pixelSize: 12
-            }
-            background: Rectangle {
-                radius: height / 2
-                color: emptyTrash.hovered ? toolbar.theme.raised : "transparent"
-                border.color: "#16ffffff"
-            }
-        }
-
         BarTool {
             glyph: "▦"
             tip: Texts.tr("Icons")
@@ -208,6 +192,9 @@ Item {
 
         TextField {
             id: search
+            Layout.fillWidth: true
+            Layout.minimumWidth: 100
+            Layout.maximumWidth: 190
             Layout.preferredWidth: 190
             implicitHeight: 30
             placeholderText: Texts.tr("Search")
