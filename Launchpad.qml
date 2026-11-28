@@ -79,6 +79,22 @@ PanelWindow {
             current = Math.min(results.length - 1, page * perPage)
     }
 
+    // Escape always works, wherever the focus is: it closes an open menu,
+    // then clears the search, then closes Launchpad.
+    Shortcut {
+        sequence: "Escape"
+        onActivated: {
+            if (tileMenu.opened) {
+                tileMenu.close()
+            } else if (search.text) {
+                search.clear()
+                search.forceActiveFocus()
+            } else {
+                pad.dismiss()
+            }
+        }
+    }
+
     Timer {
         id: closeTimer
         interval: 160
@@ -140,12 +156,6 @@ PanelWindow {
                 }
             }
 
-            Keys.onEscapePressed: {
-                if (text)
-                    clear()
-                else
-                    pad.dismiss()
-            }
             Keys.onReturnPressed: pad.launch(pad.results[pad.current])
             Keys.onEnterPressed: pad.launch(pad.results[pad.current])
             Keys.onLeftPressed: event => {
