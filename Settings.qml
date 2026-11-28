@@ -3,7 +3,7 @@ import Quickshell
 
 QtObject {
     // Desktop file IDs, in display order.
-    property list<string> pinnedApps: ["librewolf.desktop", "pcmanfm.desktop", "Alacritty.desktop"]
+    property list<string> pinnedApps: ["pmmac-files.desktop", "librewolf.desktop", "Alacritty.desktop"]
     property var appAliases: ({ "LibreWolf": "librewolf.desktop", "Pcmanfm": "pcmanfm.desktop" })
     property string outputName: ""
     property string wallpaperDirectory: Quickshell.env("PMMAC_WALLPAPER_DIR") || Quickshell.env("HOME") + "/Wallpaper"
