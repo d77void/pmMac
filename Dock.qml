@@ -11,6 +11,7 @@ PanelWindow {
     required property var apps
     required property var settings
     required property var theme
+    signal launchpadRequested()
 
     property string selectedGroup: ""
     property int selectedRow: 0
@@ -181,6 +182,45 @@ PanelWindow {
                 x: Math.max(0, (dockScroll.width - width) / 2)
                 height: dockScroll.height
                 spacing: 6
+
+                // Launchpad, first in the Dock as on macOS.
+                Control {
+                    id: launchpadTile
+                    visible: dock.settings.showLaunchpadInDock !== false
+                    padding: 0
+                    topInset: 4
+                    bottomInset: 8
+                    width: Math.max(40, Math.round(appsRow.height * 0.94))
+                    height: appsRow.height
+                    hoverEnabled: true
+                    Accessible.role: Accessible.Button
+                    Accessible.name: Texts.tr("Launchpad")
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 700
+                    ToolTip.text: Texts.tr("Launchpad")
+
+                    background: Rectangle {
+                        radius: 18
+                        color: launchpadTile.hovered ? theme.raised : "transparent"
+                    }
+
+                    contentItem: Item {
+                        IconImage {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: Math.max(0, parent.height - implicitSize - 9)
+                            implicitSize: Math.min(44, Math.max(16,
+                                Math.floor((parent.height - 11) / Math.max(1, settings.dockHoverScale))))
+                            transformOrigin: Item.Bottom
+                            scale: launchpadTile.hovered ? settings.dockHoverScale : 1
+                            Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                            source: Quickshell.iconPath("view-app-grid", "applications-all")
+                        }
+                    }
+
+                    TapHandler {
+                        onTapped: dock.launchpadRequested()
+                    }
+                }
 
                 Label {
                     visible: !niri.available || apps.groups.length === 0

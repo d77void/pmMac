@@ -10,6 +10,7 @@ QtObject {
     property int dockHeight: 64
     property real dockHoverScale: 1.20
     property bool autoHideDock: false
+    property bool showLaunchpadInDock: true
     property bool backgroundBlur: true
     property real surfaceOpacity: 0.73
 }

@@ -198,6 +198,8 @@ QtObject {
         "Trash": "Lixo",
         "Use a name without \"/\".": "Usa um nome sem \"/\".",
         "View Options": "Opções de visualização",
+        "Launchpad": "Launchpad",
+        "Page %1": "Página %1",
         "Wallpaper": "Fundo",
         "Window": "Janela",
         "asleep": "Em suspensão",
