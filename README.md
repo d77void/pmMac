@@ -1,95 +1,83 @@
-# pmMac
+<p align="center">
+  <img src="assets/logo.png" width="128" alt="pmMac logo">
+</p>
 
-pmMac is a desktop shell for Niri and Quickshell. It adds a live dock, a top bar, application search, a control center, a wallpaper picker, and a Wayland lock screen.
+<h1 align="center">pmMac · Poor Man’s Mac</h1>
 
-## Quick install on Niri
+<p align="center">
+  A macOS-inspired desktop shell for Niri on Wayland, built with Quickshell.
+</p>
 
-### 1. Install the dependencies
+---
+
+## Install
+
+### 1. Get the prerequisites
+
+Install **Niri 26.04 or newer**, **Quickshell 0.3.2 or newer** with its Wayland, Networking, and Qt Quick modules, **Python 3**, **`gtk-launch`** from GTK, and **qsd77** for the keyboard shortcuts. Make sure `qsd77` is on your Niri session's `PATH`. [qsd77](https://github.com/dani-77/qsd77)
+
+To download and install from the checkout, have Git, GNU Make, Bash, curl, tar, coreutils, and `gtk-update-icon-cache` available. Add the services you want to use.
 
 | Feature | What to install |
 | --- | --- |
-| Desktop shell and application launcher | Niri 26.04 or later, Quickshell 0.3.2 or later with its Wayland, Networking and Qt Quick modules, Python 3, and GTK's `gtk-launch` |
-| Installer and icons | GNU Make, Bash, curl, tar, coreutils, and `gtk-update-icon-cache` |
-| Niri keyboard shortcuts | [qsd77](https://github.com/dani-77/qsd77) on the Niri session's `PATH` |
-| Wallpaper and matching colors | `awww` and `awww-daemon`, and Matugen 4 |
-| Control center and power actions | PipeWire for audio, UPower for battery, NetworkManager for the graphical network panel, power-profiles-daemon for power modes, `brightnessctl` for brightness, and elogind or systemd-logind for session power actions |
-| Terminal applications | A terminal emulator: `$TERMINAL`, or the first of Alacritty, kitty, foot, WezTerm, Ghostty, st and xterm |
-| Lock screen | Quickshell with PAM support and the `/etc/pam.d/amorphis` policy from [Amorphis](https://github.com/dani-77/amorphis), installed for your distribution |
+| Wallpapers and matching colors | `awww`, `awww-daemon`, and Matugen 4 |
+| Network panel | NetworkManager. Add `nm-connection-editor` for advanced connection settings. |
+| Volume, brightness, and battery | PipeWire, `brightnessctl`, and UPower |
+| Power modes and session actions | power-profiles-daemon and either elogind or systemd-logind |
+| Screen locking | Quickshell with PAM support and the `/etc/pam.d/amorphis` policy from [Amorphis](https://github.com/dani-77/amorphis) |
 
 ### 2. Install pmMac and the icons
 
-Install from the repository checkout.
-
 ```sh
+git clone https://github.com/d77void/pmMac.git
+cd pmMac
 sudo make install
 ```
 
-The system install puts the Quickshell configuration in `/usr/share/quickshell/pmmac` and the command in `/usr/bin/pmmac`. The installer verifies a pinned [WhiteSur](https://github.com/vinceliuice/WhiteSur-icon-theme) archive and installs the theme in `/usr/share/icons/WhiteSur-pmMac` with its GPL-3.0 license.
+The installer puts pmMac in `/usr/share/quickshell/pmmac`, installs the `pmmac` command, and downloads and verifies its WhiteSur icon theme. If you prefer an install for your account only, see the [per-user instructions](doc/README.md#install-for-one-user).
 
-### 3. Enable startup and shortcuts in Niri
+### 3. Start it in Niri
 
-Add this at the end of `${XDG_CONFIG_HOME:-$HOME/.config}/niri/config.kdl`.
+Add this line at the end of `~/.config/niri/config.kdl`, or in your Niri config under `$XDG_CONFIG_HOME` if you use a custom config directory.
 
 ```kdl
 include "/usr/share/quickshell/pmmac/niri-pmmac.kdl"
 ```
 
-The include starts a single pmMac instance at login and assigns the pmMac shortcuts, including the volume and brightness keys. If your Niri config also starts another desktop shell, choose which one should start at login. [Niri include documentation](https://niri-wm.github.io/niri/Configuration:-Include.html)
+This enables pmMac and its keyboard shortcuts at the next login. If this file starts another desktop shell, comment out its startup line before logging in with pmMac.
+
+Open a terminal in Niri to check the configuration and start pmMac now.
 
 ```sh
 niri validate --config "${XDG_CONFIG_HOME:-$HOME/.config}/niri/config.kdl"
+pmmac run --daemonize
 ```
 
-From an existing Niri session, start pmMac immediately with:
+## Use pmMac
 
-```sh
-qsd77 run -c pmmac
-```
+- **Dock**. Click an app to launch or focus it. Click it again while focused to hide its windows, then click once more to bring them back. Right-click to pick a window or pin or unpin the app.
+- **Search**. Type an app name and press Enter to launch it. Use the arrow keys to move between results and Escape to close the panel.
+- **Control Center**. Adjust volume and brightness, open **Network** to connect to Wi-Fi, or click **Battery** to cycle through the available power modes. The top bar shows the battery percentage and charging state.
+- **Wallpaper**. Open the wallpaper picker and choose an image. It starts in `~/Wallpaper`. The color intensity slider controls how much the wallpaper colors tint the shell.
+- **Clock**. Click the date or time in the top bar to switch between 24-hour and 12-hour formats. pmMac remembers your choice.
+- **Session**. Click the pmMac icon at the left of the top bar for screen lock, suspend, and other session actions.
 
-`qsd77` adds `/usr/share` to Quickshell's config search. You can also run `pmmac run --daemonize` for a background launch with duplicate detection. If you already have a local config named `pmmac`, Quickshell will select the local copy first.
+The interface supports English and European Portuguese. The date follows your session locale.
 
-### 4. Try it
+## Keyboard shortcuts
+
+`Mod` means the key configured as the Niri modifier, usually Super.
 
 | Shortcut | Action |
 | --- | --- |
 | Mod + Ctrl + Space | Search applications |
 | Mod + Ctrl + Shift + C | Open Control Center |
-| Mod + Ctrl + W | Choose a wallpaper |
+| Mod + Ctrl + W | Open the wallpaper picker |
 | Mod + Ctrl + S | Open the session menu |
 | Mod + Ctrl + O | Open Niri's overview |
-| Mod + Alt + L | Lock the session |
-| Volume and brightness keys | Adjust the setting and show the indicator |
+| Mod + Alt + L | Lock the screen |
+| Volume and brightness keys | Adjust the level and show its percentage |
 
-In the Control Center, click **Network** to find Wi-Fi networks, connect, enter a password, disconnect, or check an Ethernet connection. Install `nm-connection-editor` to expose **Advanced settings** for profiles, hidden networks, and enterprise Wi-Fi. The **Battery** tile shows the time left, or the time to a full charge while charging, and the current power mode; click it to switch between the power-saver, balanced and performance modes, shown in an indicator.
+See the [advanced user and developer guide](doc/README.md) for customization, diagnostics, and packaging.
 
-The launcher and the dock open terminal applications (`Terminal=true` desktop entries) in a terminal as well. Set `TERMINAL` to a terminal executable name or absolute path in the Niri session environment to choose it; otherwise pmMac uses the first one installed from Alacritty, kitty, foot, WezTerm, Ghostty, st and xterm.
-
-Click a dock icon to launch or focus the app. Click the focused app again to hide its windows, and click once more to restore them. Hidden windows appear in the **pmMac Hidden** workspace in Niri's overview. Right-click a dock icon to select an individual window or pin or unpin the app.
-
-The wallpaper picker starts in `~/Wallpaper`. Set `PMMAC_WALLPAPER_DIR` or edit the installed `Settings.qml` to change it. The same file controls default pins, output selection, panel opacity, blur, and dock behavior. Reinstalling preserves your existing copy of `Settings.qml`. Pins and wallpaper choices are saved in `${XDG_STATE_HOME:-$HOME/.local/state}/pmmac`.
-
-The bar shows the battery percentage and charging status. Click the date or time to switch between 24-hour and 12-hour display with AM/PM. pmMac remembers your choice. Volume and brightness indicators show the level as a percentage.
-
-The interface includes European Portuguese and English. Dates and times follow the session locale. Set `PMMAC_LOCALE` before starting the shell to override both.
-
-## Install for your user
-
-Use `make install-user` from the checkout. It installs the command in `~/.local/bin`, the shell in `${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/pmmac`, and WhiteSur in `${XDG_DATA_HOME:-$HOME/.local/share}/icons`. Add `~/.local/bin` to the Niri session's `PATH`. Use this include when Niri and Quickshell share the same XDG config root.
-
-```kdl
-include "../quickshell/pmmac/niri-pmmac.kdl"
-```
-
-## Reinstall the icons
-
-```sh
-sudo make install-icons
-```
-
-For an offline install, supply the exact archive pinned in the [Makefile](Makefile) with `WHITESUR_ARCHIVE=/path/to/whitesur.tar.gz`. The Makefile supports `DESTDIR` staging for packages. A custom config directory outside the standard lookup can be made visible to Quickshell by adding its root to the Niri session's `XDG_CONFIG_DIRS`.
-
-## Credits
-
-- [quickshell-d77](https://github.com/dani-77/quickshell-d77/tree/dc4edacd5e5c975e698f2729da5454dbb87b39fb) informed the IPC and wallpaper integration.
-- [Utumno](https://github.com/dani-77/utumno/tree/a8994a68914b474559d9f4d75317ba5890031206) provided the basis for the per-output lock surfaces and PAM conversation.
-- [WhiteSur Icon Theme](https://github.com/vinceliuice/WhiteSur-icon-theme) by vinceliuice and contributors provides the icons.
+pmMac is released under the [MIT License](LICENSE). [WhiteSur](https://github.com/vinceliuice/WhiteSur-icon-theme) is distributed under its own GPL-3.0 license.

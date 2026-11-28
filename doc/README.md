@@ -1,0 +1,110 @@
+# pmMac advanced user and developer guide
+
+For a first installation and a list of keyboard shortcuts, see the [user guide](../README.md).
+
+## Install for one user
+
+Run `make install-user` from the checkout. This installs the command in `~/.local/bin`, the shell in `${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/pmmac`, and the icon theme in `${XDG_DATA_HOME:-$HOME/.local/share}/icons/WhiteSur-pmMac`. Make sure `~/.local/bin` is on the Niri session's `PATH`.
+
+When Niri and Quickshell use the same config root, add this to your Niri config.
+
+```kdl
+include "../quickshell/pmmac/niri-pmmac.kdl"
+```
+
+Use the absolute path printed by Make if Niri uses a different config location. When both a user and system copy exist, the user copy takes precedence for `-c pmmac`.
+
+## Customize the shell
+
+Edit `Settings.qml` in the installed configuration directory. Reinstalling preserves that file.
+
+| Setting | What it changes |
+| --- | --- |
+| `pinnedApps` | Default pinned desktop file IDs. Once you pin or unpin an app in the dock, the saved list takes precedence. |
+| `appAliases` | Maps Niri app IDs to desktop file IDs when automatic matching needs help. |
+| `outputName` | Shows the shell on a named output such as `eDP-1`. An empty value uses the first available output. Run `niri msg outputs` to see output names. |
+| `dockHeight` and `dockHoverScale` | Adjust the dock height and icon magnification. |
+| `autoHideDock` | Lets the dock recede and reappear when the pointer reaches the center of the bottom edge. |
+| `backgroundBlur` and `surfaceOpacity` | Toggle the compositor blur request and adjust panel transparency. |
+| `wallpaperDirectory` | Changes the starting directory in the wallpaper picker. The default can also be set through `PMMAC_WALLPAPER_DIR`. |
+
+Set `PMMAC_LOCALE` in the session environment before starting pmMac to override the language and date locale, for example `pt_PT` or `en_US`. Set `TERMINAL` to a terminal executable for desktop entries marked `Terminal=true`. The fallback list lives in [terminal.sh](../terminal.sh).
+
+User preferences live under `${XDG_STATE_HOME:-$HOME/.local/state}/pmmac`.
+
+| File | Contents |
+| --- | --- |
+| `dock-pins.json` | Saved desktop file IDs and their dock order |
+| `wallpaper.json` | Wallpaper path, Matugen palette, and color intensity |
+| `clock-format` | Saved `12` or `24` hour format |
+
+## Shortcuts and IPC
+
+[Niri's pmMac include](../niri-pmmac.kdl) binds keys to `qsd77 -c pmmac` commands. Put personal overrides after that include in your Niri configuration. Here is an example that also opens the search panel with `Mod+Space`.
+
+```kdl
+binds {
+    Mod+Space repeat=false { spawn "qsd77" "launcher" "-c" "pmmac"; }
+}
+```
+
+```sh
+qsd77 run -c pmmac
+qsd77 launcher -c pmmac
+qsd77 ipc call launcher open -c pmmac
+qsd77 ipc call osd volumeUp -c pmmac
+```
+
+The `launcher`, `dashboard`, `session`, and `wallpaper` IPC targets each expose `toggle`, `open`, and `close`. Use `overview toggle` for the Niri overview and `lockscreen lock` for screen locking. Run the following to inspect the available methods and logs on a system-wide installation.
+
+```sh
+XDG_CONFIG_DIRS="/usr/share:${XDG_CONFIG_DIRS:-/etc/xdg}" qs ipc -c pmmac show
+XDG_CONFIG_DIRS="/usr/share:${XDG_CONFIG_DIRS:-/etc/xdg}" qs log -c pmmac
+```
+
+The command interface gives other compositors a place to attach shortcuts. The current dock window tracking, overview, and compositor logout use Niri IPC. A port needs implementations for those actions and suitable equivalents for Wayland panel and session-lock surfaces where applicable.
+
+## Develop on Niri
+
+Run the checkout directly from a Niri session. Use one copy of pmMac at a time in the same session, since the checkout and the installed version share preferences and the wallpaper daemon namespace.
+
+```sh
+qs --no-duplicate --path "$PWD"
+```
+
+From a second terminal opened in the checkout, inspect logs and call IPC by path.
+
+```sh
+qs log --path "$PWD" --tail 40
+qs ipc --path "$PWD" show
+qs ipc --path "$PWD" call wallpaper open
+niri msg --json event-stream
+```
+
+| Area | Source |
+| --- | --- |
+| Shell entry point, panel lifetime, and IPC | [shell.qml](../shell.qml), [TopBar.qml](../TopBar.qml), [PopupSurface.qml](../PopupSurface.qml) |
+| Window and workspace state, and dock behavior | [Niri.qml](../Niri.qml), [window-state.py](../window-state.py), [Dock.qml](../Dock.qml) |
+| Desktop entries, matching, pins, and launch | [Applications.qml](../Applications.qml), [terminal.sh](../terminal.sh) |
+| Audio, battery, brightness, and network | [Controls.qml](../Controls.qml), [ControlPanel.qml](../ControlPanel.qml), [NetworkPanel.qml](../NetworkPanel.qml), [Osd.qml](../Osd.qml) |
+| Wallpaper, colors, and interface strings | [Wallpaper.qml](../Wallpaper.qml), [wallpaper.py](../wallpaper.py), [Theme.qml](../Theme.qml), [Texts.qml](../Texts.qml) |
+| Wayland session lock and PAM | [locker.qml](../locker.qml), [LockSurface.qml](../LockSurface.qml) |
+
+The dock listens to Niri's event stream. When you hide an app, pmMac moves its windows to **pmMac Hidden**. The helper records their origin for the current Niri session, and restores them to their original workspaces when those still exist. The locker runs as a separate Quickshell instance and uses the Amorphis PAM policy.
+
+## Packaging and offline installation
+
+```sh
+stage=$(mktemp -d)
+make install DESTDIR="$stage"
+```
+
+The default layout is `/usr/share/quickshell/pmmac`, `/usr/bin/pmmac`, and `/usr/share/icons/WhiteSur-pmMac` within the staging root. The [Makefile](../Makefile) accepts `PREFIX`, `BINDIR`, `CONFIG_HOME`, and `DATA_HOME` overrides. For a config root outside Quickshell's normal lookup, add that root to the Niri session's `XDG_CONFIG_DIRS`.
+
+For offline installation, pass `WHITESUR_ARCHIVE=/path/to/whitesur.tar.gz` to Make with the exact archive pinned in the Makefile. Run `sudo make install-icons` to reinstall only the system icon theme.
+
+## Credits
+
+- [quickshell-d77](https://github.com/dani-77/quickshell-d77/tree/dc4edacd5e5c975e698f2729da5454dbb87b39fb) informed the IPC and wallpaper integration.
+- [Utumno](https://github.com/dani-77/utumno/tree/a8994a68914b474559d9f4d75317ba5890031206) provided the basis for the lock surfaces and PAM conversation.
+- [WhiteSur Icon Theme](https://github.com/vinceliuice/WhiteSur-icon-theme) by vinceliuice and contributors provides the icons.
