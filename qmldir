@@ -2,6 +2,7 @@ Applications 1.0 Applications.qml
 Assistant 1.0 Assistant.qml
 AssistantPanel 1.0 AssistantPanel.qml
 BluetoothPanel 1.0 BluetoothPanel.qml
+CalendarWidget 1.0 CalendarWidget.qml
 ControlPanel 1.0 ControlPanel.qml
 Controls 1.0 Controls.qml
 Dock 1.0 Dock.qml
