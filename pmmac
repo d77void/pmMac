@@ -9,7 +9,7 @@ case "${1:-run}" in
         [ "$#" -eq 0 ] || shift
         exec qs --no-duplicate -c pmmac "$@"
         ;;
-    launcher|dashboard|wallpaper|session|overview|launchpad|notifications|assistant)
+    launcher|dashboard|wallpaper|session|overview|launchpad|notifications|assistant|emoji)
         exec qs ipc -c pmmac call "$1" toggle
         ;;
     lock)
@@ -26,7 +26,7 @@ case "${1:-run}" in
         exit 1
         ;;
     *)
-        printf '%s\n' 'Usage: pmmac [run|launcher|launchpad|dashboard|notifications|wallpaper|session|overview|assistant|lock|files [folder]]' >&2
+        printf '%s\n' 'Usage: pmmac [run|launcher|launchpad|dashboard|notifications|wallpaper|session|overview|assistant|emoji|lock|files [folder]]' >&2
         exit 2
         ;;
 esac
