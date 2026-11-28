@@ -79,7 +79,8 @@ FocusScope {
         if (mouse.button === Qt.RightButton) {
             contextMenuRequested(index, mouse.x, mouse.y)
         } else if (index < 0) {
-            files.selected = {}
+            if (!(mouse.modifiers & Qt.ControlModifier))
+                files.selected = {}
         } else if (!(files.selected[files.entries[index].path]
                      && !(mouse.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)))) {
             files.select(index, mouse.modifiers)
@@ -90,8 +91,8 @@ FocusScope {
 
     function released(index: int, mouse): void {
         // A plain click on an item that was already part of a selection
-        // narrows the selection to it.
-        if (mouse.button === Qt.LeftButton && index >= 0 && !(mouse.modifiers & (Qt.ControlModifier | Qt.ShiftModifier))
+        // narrows the selection to it; a drag of the selection doesn't.
+        if (!dragged && mouse.button === Qt.LeftButton && index >= 0 && !(mouse.modifiers & (Qt.ControlModifier | Qt.ShiftModifier))
                 && files.selectedPaths.length > 1 && files.selected[files.entries[index].path])
             files.select(index, 0)
     }
@@ -115,6 +116,75 @@ FocusScope {
         } else {
             files.select(index, 0)
         }
+    }
+
+    // ── Drag and drop ────────────────────────────────────
+    // Dragging items hands their URIs to the compositor, so they can be
+    // dropped here or in any other app. Drops land in the folder under
+    // the pointer, or in this folder.
+    property var dragUrls: []
+    property bool dragged: false
+
+    function beginDrag(index: int): void {
+        const entry = files.entries[index]
+        if (!entry || files.inTrash)
+            return
+        if (!files.selected[entry.path])
+            files.select(index, 0)
+        dragged = true
+        dragUrls = files.selectedPaths.map(path => files.fileUrl(path))
+        dragSource.iconName = iconName(entry)
+        dragSource.Drag.active = true
+    }
+
+    function dropped(drop, target: string): void {
+        files.dropInto(drop.urls, target, drop.proposedAction)
+        // Report a copy, so the source never deletes anything itself.
+        drop.accept(Qt.CopyAction)
+    }
+
+    Item {
+        id: dragSource
+        property string iconName: ""
+        width: 1
+        height: 1
+        Drag.dragType: Drag.Automatic
+        Drag.supportedActions: Qt.CopyAction | Qt.MoveAction
+        Drag.proposedAction: Qt.MoveAction
+        Drag.mimeData: ({ "text/uri-list": view.dragUrls.join("\r\n") })
+        Drag.imageSource: iconName ? Quickshell.iconPath(iconName, "text-x-generic") : ""
+        Drag.onDragFinished: dragSource.Drag.active = false
+    }
+
+    DropArea {
+        anchors.fill: parent
+        keys: ["text/uri-list"]
+        onDropped: drop => view.dropped(drop, view.files.path)
+    }
+
+    // ── Rubber band selection ────────────────────────────
+    // Selects the items a dragged rectangle touches, in the coordinates
+    // of the grid or list content. Ctrl adds to the selection.
+    function band(a, b, base): void {
+        const left = Math.min(a.x, b.x), right = Math.max(a.x, b.x)
+        const top = Math.min(a.y, b.y), bottom = Math.max(a.y, b.y)
+        const next = Object.assign({}, base)
+        const entries = files.entries
+        if (files.listMode) {
+            const first = Math.max(0, Math.floor(top / 28))
+            const last = Math.min(entries.length - 1, Math.floor(bottom / 28))
+            for (let i = first; i <= last; i++)
+                next[entries[i].path] = true
+        } else {
+            const columns = Math.max(1, Math.floor(grid.width / grid.cellWidth))
+            for (let i = 0; i < entries.length; i++) {
+                const x = (i % columns) * grid.cellWidth + 4
+                const y = Math.floor(i / columns) * grid.cellHeight + 4
+                if (x < right && x + grid.cellWidth - 8 > left && y < bottom && y + grid.cellHeight - 8 > top)
+                    next[entries[i].path] = true
+            }
+        }
+        files.setSelection(next)
     }
 
     Timer {
@@ -210,14 +280,6 @@ FocusScope {
         ScrollBar.vertical: ScrollBar {}
         onCurrentIndexChanged: { if (currentIndex >= 0) positionViewAtIndex(currentIndex, GridView.Contain) }
 
-        // Clicks on empty space.
-        MouseArea {
-            z: -1
-            width: grid.width
-            height: Math.max(grid.height, grid.contentHeight)
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
-            onPressed: mouse => view.pressed(-1, mouse)
-        }
 
         delegate: Item {
             id: tile
@@ -231,7 +293,7 @@ FocusScope {
                 anchors.fill: parent
                 anchors.margins: 4
                 radius: 10
-                color: tile.chosen ? view.theme.withAlpha(view.theme.accent, 0.28)
+                color: tile.chosen || tileDrop.containsDrag ? view.theme.withAlpha(view.theme.accent, 0.28)
                     : tileMouse.containsMouse ? "#12ffffff" : "transparent"
                 border.color: view.currentIndex === tile.index && view.activeFocus
                     ? view.theme.withAlpha(view.theme.accent, 0.7) : "transparent"
@@ -279,13 +341,25 @@ FocusScope {
                 font.pixelSize: 12
             }
 
+            DropArea {
+                id: tileDrop
+                anchors.fill: parent
+                enabled: tile.modelData.isDir
+                keys: ["text/uri-list"]
+                onDropped: drop => view.dropped(drop, tile.modelData.path)
+            }
+
             MouseArea {
                 id: tileMouse
                 anchors.fill: parent
                 anchors.margins: 4
                 hoverEnabled: true
+                preventStealing: true
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
-                onPressed: mouse => view.pressed(tile.index, mouse)
+                drag.target: pressedButtons & Qt.LeftButton ? dragSource : null
+                drag.threshold: 8
+                drag.onActiveChanged: { if (drag.active) view.beginDrag(tile.index) }
+                onPressed: mouse => { view.dragged = false; view.pressed(tile.index, mouse) }
                 onReleased: mouse => view.released(tile.index, mouse)
                 onDoubleClicked: mouse => { if (mouse.button === Qt.LeftButton) view.files.activate(tile.modelData) }
             }
@@ -299,8 +373,11 @@ FocusScope {
         visible: view.files.listMode
         spacing: 0
 
+        // The header cells fill its height, which would otherwise make the
+        // header itself claim the free height and squeeze the list.
         RowLayout {
             Layout.fillWidth: true
+            Layout.fillHeight: false
             Layout.preferredHeight: 26
             spacing: 0
             HeaderCell { Layout.fillWidth: true; text: Texts.tr("Name"); field: FolderListModel.Name; leftPadding: 36 }
@@ -320,13 +397,6 @@ FocusScope {
             ScrollBar.vertical: ScrollBar {}
             onCurrentIndexChanged: { if (currentIndex >= 0) positionViewAtIndex(currentIndex, ListView.Contain) }
 
-            MouseArea {
-                z: -1
-                width: list.width
-                height: Math.max(list.height, list.contentHeight)
-                acceptedButtons: Qt.LeftButton | Qt.RightButton
-                onPressed: mouse => view.pressed(-1, mouse)
-            }
 
             delegate: Rectangle {
                 id: row
@@ -336,7 +406,7 @@ FocusScope {
                 width: list.width
                 height: 28
                 radius: 7
-                color: chosen ? view.theme.withAlpha(view.theme.accent, 0.28)
+                color: chosen || rowDrop.containsDrag ? view.theme.withAlpha(view.theme.accent, 0.28)
                     : rowMouse.containsMouse ? "#12ffffff"
                     : index % 2 ? "#08ffffff" : "transparent"
                 border.color: view.currentIndex === index && view.activeFocus
@@ -347,9 +417,15 @@ FocusScope {
                     anchors.leftMargin: 10
                     spacing: 0
 
-                    IconImage {
-                        implicitSize: 18
+                    // Loaded large and scaled down: the theme's small
+                    // icons are dark outlines made for light backgrounds.
+                    Image {
+                        Layout.preferredWidth: 18
+                        Layout.preferredHeight: 18
                         Layout.rightMargin: 8
+                        sourceSize: Qt.size(64, 64)
+                        smooth: true
+                        mipmap: true
                         source: Quickshell.iconPath(view.iconName(row.modelData), "text-x-generic")
                     }
                     Label {
@@ -379,16 +455,76 @@ FocusScope {
                     }
                 }
 
+                DropArea {
+                    id: rowDrop
+                    anchors.fill: parent
+                    enabled: row.modelData.isDir
+                    keys: ["text/uri-list"]
+                    onDropped: drop => view.dropped(drop, row.modelData.path)
+                }
+
                 MouseArea {
                     id: rowMouse
                     anchors.fill: parent
                     hoverEnabled: true
+                    preventStealing: true
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
-                    onPressed: mouse => view.pressed(row.index, mouse)
+                    drag.target: pressedButtons & Qt.LeftButton ? dragSource : null
+                    drag.threshold: 8
+                    drag.onActiveChanged: { if (drag.active) view.beginDrag(row.index) }
+                    onPressed: mouse => { view.dragged = false; view.pressed(row.index, mouse) }
                     onReleased: mouse => view.released(row.index, mouse)
                     onDoubleClicked: mouse => { if (mouse.button === Qt.LeftButton) view.files.activate(row.modelData) }
                 }
             }
+        }
+    }
+
+    // Clicks on empty space, and the rubber band. It lies over the grid or
+    // list and lets presses on items, the header, and the scroll bar
+    // through to them.
+    MouseArea {
+        id: bandArea
+        readonly property var target: view.files.listMode ? list : grid
+        property point origin
+        property point point
+        property var base: ({})
+        property bool banding: false
+        anchors.fill: parent
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onPressed: mouse => {
+            const local = mapToItem(target, mouse.x, mouse.y)
+            const content = mapToItem(target.contentItem, mouse.x, mouse.y)
+            if (local.x < 0 || local.y < 0 || local.x > target.width - 14 || local.y > target.height
+                    || target.indexAt(content.x, content.y) >= 0) {
+                mouse.accepted = false
+                return
+            }
+            view.pressed(-1, mouse)
+            banding = mouse.button === Qt.LeftButton
+            origin = point = content
+            base = mouse.modifiers & Qt.ControlModifier ? Object.assign({}, view.files.selected) : {}
+        }
+        onPositionChanged: mouse => {
+            if (!banding)
+                return
+            point = mapToItem(target.contentItem, mouse.x, mouse.y)
+            view.band(origin, point, base)
+        }
+        onReleased: banding = false
+        onCanceled: banding = false
+
+        Rectangle {
+            readonly property point a: bandArea.mapFromItem(bandArea.target.contentItem, bandArea.origin)
+            readonly property point b: bandArea.mapFromItem(bandArea.target.contentItem, bandArea.point)
+            visible: bandArea.banding && (Math.abs(b.x - a.x) > 3 || Math.abs(b.y - a.y) > 3)
+            x: Math.min(a.x, b.x)
+            y: Math.min(a.y, b.y)
+            width: Math.abs(b.x - a.x)
+            height: Math.abs(b.y - a.y)
+            radius: 4
+            color: view.theme.withAlpha(view.theme.accent, 0.15)
+            border.color: view.theme.withAlpha(view.theme.accent, 0.6)
         }
     }
 

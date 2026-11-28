@@ -171,19 +171,55 @@ FloatingWindow {
         const move = action === "cut" || sameAsCut
         if (move)
             clipboard = { paths: [], move: false }
-        transfer(paths, move)
+        transfer(paths, move ? "move" : "copy", path)
     }
 
-    // Copy or move into this folder, asking first when names are taken.
-    function transfer(paths, move: bool): void {
+    // Copy or move into a folder ("copy", "move", or "auto"). Only this
+    // folder's names are known, so only drops here ask about conflicts;
+    // elsewhere both are kept.
+    function transfer(paths, mode: string, target: string): void {
+        paths = paths.filter(p => p !== target && !target.startsWith(p + "/"))
+        if (!paths.length)
+            return
         const names = {}
-        for (const entry of entries)
-            names[entry.name] = true
-        const conflicts = paths.filter(p => parentOf(p) !== path && names[p.slice(p.lastIndexOf("/") + 1)])
+        if (target === path) {
+            for (const entry of entries)
+                names[entry.name] = true
+        }
+        const conflicts = paths.filter(p => parentOf(p) !== target && names[p.slice(p.lastIndexOf("/") + 1)])
         if (conflicts.length)
-            conflict.ask(paths, move, conflicts)
+            conflict.ask(paths, mode, conflicts)
         else
-            ops.paste(paths, path, move, "both")
+            ops.paste(paths, target, mode, "both")
+    }
+
+    // Files dropped from this or another app. Drags that propose a move
+    // (ours do) move within a filesystem and copy across; drags from
+    // other apps usually propose a copy.
+    function dropInto(urls, target: string, proposedAction: int): void {
+        const paths = []
+        for (const url of urls) {
+            const text = String(url)
+            if (!text.startsWith("file://"))
+                continue
+            try {
+                paths.push(decodeURIComponent(text.slice(7).replace(/^[^/]*/, "")).replace(/(.)\/+$/, "$1"))
+            } catch (error) {}
+        }
+        if (!paths.length) {
+            message = Texts.tr("Only files can be dropped here.")
+            return
+        }
+        // Dropping on the Trash throws away, except what's already there.
+        if (target === trashPath) {
+            ops.trash(paths.filter(p => !p.startsWith(trashPath + "/")))
+            return
+        }
+        transfer(paths, proposedAction === Qt.CopyAction ? "copy" : "auto", target)
+    }
+
+    function setSelection(next): void {
+        selected = next
     }
 
     // Items already in the Trash can only be deleted for good.
@@ -741,18 +777,18 @@ FloatingWindow {
     Popup {
         id: conflict
         property var paths: []
-        property bool move: false
+        property string mode: "copy"
         property var conflicts: []
 
-        function ask(paths, move: bool, conflicts): void {
+        function ask(paths, mode: string, conflicts): void {
             conflict.paths = paths
-            conflict.move = move
+            conflict.mode = mode
             conflict.conflicts = conflicts
             open()
         }
 
         function choose(policy: string): void {
-            ops.paste(paths, window.path, move, policy)
+            ops.paste(paths, window.path, mode, policy)
             close()
         }
 

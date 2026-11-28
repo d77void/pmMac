@@ -260,8 +260,21 @@ Item {
         }
         background: Rectangle {
             radius: 8
-            color: place.current ? sidebar.theme.raised
+            color: placeDrop.containsDrag ? sidebar.theme.withAlpha(sidebar.theme.accent, 0.28)
+                : place.current ? sidebar.theme.raised
                 : place.hovered ? "#14ffffff" : "transparent"
+        }
+
+        // Drop files on a place to move or copy them there.
+        DropArea {
+            id: placeDrop
+            anchors.fill: parent
+            enabled: place.modelData.path !== ""
+            keys: ["text/uri-list"]
+            onDropped: drop => {
+                sidebar.files.dropInto(drop.urls, place.modelData.path, drop.proposedAction)
+                drop.accept(Qt.CopyAction)
+            }
         }
     }
 }

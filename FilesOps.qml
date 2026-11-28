@@ -28,7 +28,9 @@ Scope {
     signal devicesChanged()
     signal clipboardRead(string action, var paths)
 
-    // Copies or moves into a folder. When a name is taken, the policy
+    // Copies or moves into a folder. The mode "auto" moves items that
+    // stay on the same filesystem and copies the rest, like a drag and
+    // drop in Finder. When a name is taken, the policy
     // decides: "both" renames to "name (2)", "skip" leaves the item out,
     // "replace" deletes the existing one first. A copy into the folder it
     // came from always keeps both. Refuses to put a folder inside itself.
@@ -38,7 +40,7 @@ Scope {
         dir=$1; mode=$2; policy=$3; shift 3
         total=$(du -scb -- "$@" 2>/dev/null | tail -n 1 | cut -f1)
         echo "pmmac:total \${total:-0}"
-        child=; dest=
+        child=; dest=; op=$mode
         cancel() {
             if [ -n "$child" ]; then kill "$child" 2>/dev/null; wait "$child" 2>/dev/null; fi
             # A cancelled copy leaves nothing half done. A moved file that
@@ -46,7 +48,7 @@ Scope {
             # too. A moved folder may already be half gone from its
             # source, so its destination stays.
             if [ -n "$dest" ]; then
-                if [ "$mode" = copy ]; then
+                if [ "$op" = copy ]; then
                     rm -rf -- "$dest"
                 elif [ -f "$src" ] && [ ! -L "$src" ] && [ ! "$src" -ef "$dest" ]; then
                     rm -f -- "$dest"
@@ -58,7 +60,11 @@ Scope {
         for src; do
             case "$dir/" in "$src/"*) echo "pmmac:into-itself" >&2; exit 4;; esac
             name=\${src##*/}
-            [ "$mode" = move ] && [ "\${src%/*}" = "$dir" ] && continue
+            op=$mode
+            if [ "$mode" = auto ]; then
+                if [ "$(stat -c %d -- "$src")" = "$(stat -c %d -- "$dir")" ]; then op=move; else op=copy; fi
+            fi
+            [ "$op" = move ] && [ "\${src%/*}" = "$dir" ] && continue
             size=$(du -sb -- "$src" 2>/dev/null | cut -f1)
             dest=$dir/$name
             if [ -e "$dest" ] || [ -L "$dest" ]; then
@@ -82,7 +88,7 @@ Scope {
                 fi
             fi
             echo "pmmac:item \${size:-0} $dest"
-            if [ "$mode" = move ]; then mv -- "$src" "$dest" & else cp -a -- "$src" "$dest" & fi
+            if [ "$op" = move ]; then mv -- "$src" "$dest" & else cp -a -- "$src" "$dest" & fi
             child=$!
             wait "$child" || exit 1
             child=; dest=
@@ -235,10 +241,11 @@ Scope {
         run(Texts.tr("Rename"), ["sh", "-c", renameScript, "sh", path, directory.replace(/\/$/, "") + "/" + name])
     }
 
-    function paste(paths, directory, move, policy): void {
+    // mode is "copy", "move", or "auto" (move within a filesystem).
+    function paste(paths, directory, mode, policy): void {
         if (paths.length)
-            run(move ? Texts.tr("Move") : Texts.tr("Copy"),
-                ["sh", "-c", pasteScript, "sh", directory, move ? "move" : "copy", policy || "both"].concat(paths))
+            run(mode === "move" ? Texts.tr("Move") : mode === "copy" ? Texts.tr("Copy") : Texts.tr("Move or Copy"),
+                ["sh", "-c", pasteScript, "sh", directory, mode, policy || "both"].concat(paths))
     }
 
     // Stops the running job. The script cleans up after itself.

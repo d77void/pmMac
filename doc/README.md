@@ -98,14 +98,21 @@ The dock listens to Niri's event stream. When you hide an app, pmMac moves its w
 
 ## pmMac Files (preview)
 
-`files.qml` is a small file manager in pmMac's style, laid out like Dux Files: a sidebar with favorites, GTK bookmarks, mounted drives, the computer, and the trash, then a toolbar, the folder listing, and a status bar. `make install` adds a **Files** entry to the launcher. Start it from there, with `pmmac files [folder]`, or straight from the checkout.
+`files.qml` is a small file manager in pmMac's style, laid out like Dux Files: a sidebar with favorites, GTK bookmarks, removable drives, the computer, and the trash, then a toolbar, the folder listing, and a status bar. `make install` adds a **Files** entry to the launcher. Start it from there, with `pmmac files [folder]`, or straight from the checkout.
 
 ```sh
 pmmac files ~/Downloads
 qs --path "$PWD/files.qml"
 ```
 
-It needs `gio` from GLib for the trash, `xdg-open` to open files, and coreutils. It follows pmMac's wallpaper colors, blur, and transparency settings.
+It needs `gio` from GLib for the trash and Open With, `xdg-open` and `xdg-mime` from xdg-utils, `wl-copy` and `wl-paste` from wl-clipboard, `lsblk` and `udevadm` for the drive list, `udisksctl` from UDisks to mount drives, and coreutils. It follows pmMac's wallpaper colors, blur, and transparency settings.
+
+- **Clipboard**. Copy and Cut put the files on the system clipboard, so other apps can paste them. Paste takes files copied in other apps too.
+- **Drag and drop**. Drag items to a folder, a place in the sidebar, or another app. Within one drive they move, and between drives they copy. Items dropped from other apps are usually copied. Drag across empty space to select with a rectangle.
+- **Open With**. Pick an app from those registered for the item's type, and optionally make it the default.
+- **Drives**. Removable drives appear in the sidebar even before they are mounted. Click one to mount and open it, and use ⏏ to unmount it and power it off.
+- **Copies**. The status bar shows how much of a copy or move has arrived, with a button to cancel it. A cancelled copy leaves nothing half done.
+- **Trash**. Put Back returns items to where they were deleted from.
 
 | Keys | Action |
 | --- | --- |
@@ -122,9 +129,10 @@ It needs `gio` from GLib for the trash, `xdg-open` to open files, and coreutils.
 | Delete | Move to the trash, or delete for good inside the Trash |
 | Shift + Delete | Delete for good, after confirming |
 | F2, Ctrl + Shift + N | Rename, new folder |
+| Menu, Shift + F10 | Context menu |
 | Typing a name | Jump to it |
 
-A paste never overwrites anything. When a name is taken, the copy is named like `photo (2).jpg`.
+When a name is taken, Files asks whether to keep both, skip, or replace. Keeping both names the copy like `photo (2).jpg`.
 
 ## Packaging and offline installation
 
