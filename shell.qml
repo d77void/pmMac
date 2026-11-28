@@ -14,6 +14,21 @@ ShellRoot {
         ? applicationService.forWindow(activeWindow)?.name || activeWindow.app_id || activeWindow.title || ""
         : ""
     property string popup: ""
+    property bool launchpadOpen: false
+
+    function toggleLaunchpad(): void {
+        setLaunchpad(!launchpadOpen)
+    }
+
+    // Closing fades the grid out first; the Loader unloads it afterwards.
+    function setLaunchpad(open: bool): void {
+        if (open) {
+            setPopup("")
+            launchpadOpen = true
+        } else if (launchpadLoader.item) {
+            launchpadLoader.item.dismiss()
+        }
+    }
 
     // The assistant clears its conversation and unloads the model on close.
     onPopupChanged: {
@@ -28,6 +43,8 @@ ShellRoot {
     }
 
     function setPopup(name): void {
+        if (name && launchpadOpen)
+            setLaunchpad(false)
         if (name && dockLoader.item)
             dockLoader.item.selectedGroup = ""
         popup = name
@@ -72,6 +89,7 @@ ShellRoot {
             apps: applicationService
             settings: shellSettings
             theme: shellTheme
+            onLaunchpadRequested: shell.toggleLaunchpad()
             Connections {
                 target: dockLoader.item
                 function onChoosingChanged() {
@@ -91,6 +109,17 @@ ShellRoot {
             ui: shell
             theme: shellTheme
             applicationName: shell.applicationName
+        }
+    }
+
+    Loader {
+        id: launchpadLoader
+        active: !!shell.screen && shell.launchpadOpen
+        sourceComponent: Launchpad {
+            screen: shell.screen
+            apps: applicationService
+            theme: shellTheme
+            onFinished: shell.launchpadOpen = false
         }
     }
 
@@ -169,6 +198,12 @@ ShellRoot {
         function toggle(): void { shell.togglePopup("wallpaper") }
         function open(): void { shell.setPopup("wallpaper") }
         function close(): void { if (shell.popup === "wallpaper") shell.setPopup("") }
+    }
+    IpcHandler {
+        target: "launchpad"
+        function toggle(): void { shell.toggleLaunchpad() }
+        function open(): void { shell.setLaunchpad(true) }
+        function close(): void { shell.setLaunchpad(false) }
     }
     IpcHandler {
         target: "assistant"

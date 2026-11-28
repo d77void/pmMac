@@ -65,6 +65,7 @@ pmmac run --daemonize
 ## Use pmMac
 
 - **Dock**. Click an app to launch or focus it. Click it again while focused to hide its windows, then click once more to bring them back. Right-click to pick a window or pin or unpin the app.
+- **Launchpad**. Click the grid icon at the start of the Dock, or press Mod + Ctrl + G, to see every app as a large icon on blurred glass. Type to search, use the arrow keys and Enter, scroll or click the dots to change page, and right-click an app to pin it to the Dock. Click empty space or press Escape to close.
 - **Search**. Type an app name and press Enter to launch it. Use the arrow keys to move between results and Escape to close the panel.
 - **Control Center**. Adjust volume and brightness, open **Network** to connect to Wi-Fi, or click **Battery** to cycle through the available power modes. The top bar shows the battery percentage and charging state.
 - **Wallpaper**. Open the wallpaper picker and choose an image. It starts in `~/Wallpaper`. The color intensity slider controls how much the wallpaper colors tint the shell.
@@ -81,6 +82,7 @@ The interface supports English and European Portuguese. The date follows your se
 | Shortcut | Action |
 | --- | --- |
 | Mod + Ctrl + Space | Search applications |
+| Mod + Ctrl + G | Open Launchpad |
 | Mod + Ctrl + Shift + C | Open Control Center |
 | Mod + Ctrl + W | Open the wallpaper picker |
 | Mod + Ctrl + S | Open the session menu |
