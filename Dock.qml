@@ -404,7 +404,6 @@ PanelWindow {
         anchors.bottom: dockFrame.top
         anchors.bottomMargin: 8
         width: Math.min(parent.width, 420)
-        height: item ? item.height : 0
         sourceComponent: DockStack {
             width: stackLoader.width
             path: dock.openStack

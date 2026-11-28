@@ -18,7 +18,7 @@ GlassPane {
     readonly property var images: ["png", "jpg", "jpeg", "webp", "gif", "bmp", "svg", "avif"]
 
     radius: 22
-    height: layout.implicitHeight + 24
+    implicitHeight: layout.implicitHeight + 24
     focus: visible
     Keys.onEscapePressed: done()
 
