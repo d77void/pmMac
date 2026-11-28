@@ -50,7 +50,7 @@ include "/usr/share/quickshell/pmmac/niri-pmmac.kdl"
 
 This enables pmMac and its keyboard shortcuts at the next login. If this file starts another desktop shell, comment out its startup line before logging in with pmMac.
 
-To give app windows pmMac's look as well (rounded corners, soft shadows, a thin glass edge instead of the focus ring, and shadows under pmMac's panels), add this line after it.
+To give app windows pmMac's look as well (rounded corners, soft shadows, a thin glass edge instead of the focus ring, shadows under pmMac's panels, and a matching window switcher for Mod + Tab), add this line after it.
 
 ```kdl
 include "/usr/share/quickshell/pmmac/colours-pmMac.kdl"
@@ -96,6 +96,7 @@ The interface supports English and European Portuguese. The date follows your se
 | Mod + Ctrl + S | Open the session menu |
 | Mod + Ctrl + A | Open the assistant |
 | Mod + Ctrl + O | Open Niri's overview |
+| Mod + Tab, Mod + ` | Switch windows, or windows of the same app (Niri's switcher) |
 | Mod + Shift + 3 / 4 / 5 | Screenshot the screen, a selection, or open the screenshot toolbar |
 | Mod + Alt + L | Lock the screen |
 | Volume and brightness keys | Adjust the level and show its percentage |
