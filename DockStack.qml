@@ -42,6 +42,9 @@ GlassPane {
         showHidden: false
         showDotAndDotDot: false
     }
+    // FolderListModel doesn't signal count changes when it sorts by time, so
+    // emptiness comes from the grid, which follows the model's resets.
+    readonly property bool empty: folder.status === FolderListModel.Ready && grid.count === 0
 
     ColumnLayout {
         id: layout
@@ -89,7 +92,7 @@ GlassPane {
         Label {
             Layout.fillWidth: true
             Layout.preferredHeight: 60
-            visible: folder.count === 0
+            visible: stack.empty
             text: Texts.tr("This folder is empty")
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
@@ -100,7 +103,7 @@ GlassPane {
         GridView {
             id: grid
             Layout.fillWidth: true
-            visible: folder.count > 0
+            visible: grid.count > 0
             // Up to three rows; scroll for older items.
             Layout.preferredHeight: Math.min(3, Math.ceil(count / Math.max(1, Math.floor(width / cellWidth)))) * cellHeight
             cellWidth: 96
