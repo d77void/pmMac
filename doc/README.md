@@ -38,6 +38,8 @@ User preferences live under `${XDG_STATE_HOME:-$HOME/.local/state}/pmmac`.
 | `wallpaper.json` | Wallpaper path, Matugen palette, and color intensity |
 | `clock-format` | Saved `12` or `24` hour format |
 
+The assistant remembers the last chosen model in `~/.config/ollama-chat/model.conf`, the same file Utumno and quickshell-d77 use.
+
 ## Shortcuts and IPC
 
 [Niri's pmMac include](../niri-pmmac.kdl) binds keys to `qsd77 -c pmmac` commands. Put personal overrides after that include in your Niri configuration. Here is an example that also opens the search panel with `Mod+Space`.
@@ -55,7 +57,7 @@ qsd77 ipc call launcher open -c pmmac
 qsd77 ipc call osd volumeUp -c pmmac
 ```
 
-The `launcher`, `dashboard`, `session`, and `wallpaper` IPC targets each expose `toggle`, `open`, and `close`. Use `overview toggle` for the Niri overview and `lockscreen lock` for screen locking. Run the following to inspect the available methods and logs on a system-wide installation.
+The `launcher`, `dashboard`, `session`, `wallpaper`, and `assistant` IPC targets each expose `toggle`, `open`, and `close`. Use `overview toggle` for the Niri overview and `lockscreen lock` for screen locking. Run the following to inspect the available methods and logs on a system-wide installation.
 
 ```sh
 XDG_CONFIG_DIRS="/usr/share:${XDG_CONFIG_DIRS:-/etc/xdg}" qs ipc -c pmmac show
@@ -86,6 +88,7 @@ niri msg --json event-stream
 | Shell entry point, panel lifetime, and IPC | [shell.qml](../shell.qml), [TopBar.qml](../TopBar.qml), [PopupSurface.qml](../PopupSurface.qml) |
 | Window and workspace state, and dock behavior | [Niri.qml](../Niri.qml), [window-state.py](../window-state.py), [Dock.qml](../Dock.qml) |
 | Desktop entries, matching, pins, and launch | [Applications.qml](../Applications.qml), [terminal.sh](../terminal.sh) |
+| Ollama assistant | [Assistant.qml](../Assistant.qml), [AssistantPanel.qml](../AssistantPanel.qml) |
 | Audio, battery, brightness, and network | [Controls.qml](../Controls.qml), [ControlPanel.qml](../ControlPanel.qml), [NetworkPanel.qml](../NetworkPanel.qml), [Osd.qml](../Osd.qml) |
 | Wallpaper, colors, and interface strings | [Wallpaper.qml](../Wallpaper.qml), [wallpaper.py](../wallpaper.py), [Theme.qml](../Theme.qml), [Texts.qml](../Texts.qml) |
 | Wayland session lock and PAM | [locker.qml](../locker.qml), [LockSurface.qml](../LockSurface.qml) |
@@ -107,4 +110,5 @@ For offline installation, pass `WHITESUR_ARCHIVE=/path/to/whitesur.tar.gz` to Ma
 
 - [quickshell-d77](https://github.com/dani-77/quickshell-d77/tree/dc4edacd5e5c975e698f2729da5454dbb87b39fb) informed the IPC and wallpaper integration.
 - [Utumno](https://github.com/dani-77/utumno/tree/a8994a68914b474559d9f4d75317ba5890031206) provided the basis for the lock surfaces and PAM conversation.
+- [Utumno's Ollama chat](https://github.com/dani-77/utumno/blob/26307c64ad9f2ff95e15d54be380a3bdb7a9fe0e/ollamachat/OllamaChat.qml) is the basis of the assistant.
 - [WhiteSur Icon Theme](https://github.com/vinceliuice/WhiteSur-icon-theme) by vinceliuice and contributors provides the icons.

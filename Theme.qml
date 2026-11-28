@@ -12,6 +12,7 @@ QtObject {
     readonly property color text: "#f7f8ff"
     readonly property color muted: "#d0d6e7"
     readonly property color accent: tinted("#9fe2dd", "accent", 1)
+    readonly property color danger: "#ff9b9b"
     readonly property string font: "Inter"
 
     function glassTop(alpha: real): color {

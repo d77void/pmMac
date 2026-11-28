@@ -15,6 +15,14 @@ ShellRoot {
         : ""
     property string popup: ""
 
+    // The assistant clears its conversation and unloads the model on close.
+    onPopupChanged: {
+        if (popup === "assistant")
+            assistantService.open()
+        else
+            assistantService.hide()
+    }
+
     function togglePopup(name): void {
         setPopup(popup === name ? "" : name)
     }
@@ -52,6 +60,7 @@ ShellRoot {
     Niri { id: niriService }
     Applications { id: applicationService; settings: shellSettings; windows: niriService.windows }
     Controls { id: controlService }
+    Assistant { id: assistantService }
     Wallpaper { id: wallpaperService }
 
     Loader {
@@ -78,6 +87,7 @@ ShellRoot {
         sourceComponent: TopBar {
             screen: shell.screen
             controls: controlService
+            assistant: assistantService
             ui: shell
             theme: shellTheme
             applicationName: shell.applicationName
@@ -101,13 +111,14 @@ ShellRoot {
             corner: shell.popup !== "launcher" && shell.popup !== "wallpaper"
             onLeft: shell.popup === "session"
             implicitWidth: Math.max(1, Math.min(shell.screen?.width - 28 || 260,
-                shell.popup === "wallpaper" ? 706 : shell.popup === "launcher" ? 540 : shell.popup === "network" ? 390 : 326))
+                shell.popup === "wallpaper" ? 706 : shell.popup === "launcher" ? 540 : shell.popup === "assistant" ? 560
+                : shell.popup === "network" ? 390 : 326))
             implicitHeight: {
-                const heights = { launcher: 356, dashboard: 326, session: 290, wallpaper: 496, network: 475 }
+                const heights = { launcher: 356, dashboard: 326, session: 290, wallpaper: 496, network: 475, assistant: 620 }
                 return Math.max(1, Math.min(shell.screen?.height - 60 || 200, heights[shell.popup] ?? 200))
             }
             body: {
-                const panels = { launcher, dashboard, session, wallpaper, network }
+                const panels = { launcher, dashboard, session, wallpaper, network, assistant }
                 return panels[shell.popup] ?? null
             }
             onDismissed: shell.popup = ""
@@ -123,6 +134,7 @@ ShellRoot {
         }
     }
     Component { id: network; NetworkPanel { ui: shell; theme: shellTheme } }
+    Component { id: assistant; AssistantPanel { assistant: assistantService; theme: shellTheme } }
     Component { id: dashboard; ControlPanel { controls: controlService; ui: shell; theme: shellTheme } }
     Component { id: session; SessionPanel { ui: shell; theme: shellTheme } }
     Component {
@@ -157,6 +169,12 @@ ShellRoot {
         function toggle(): void { shell.togglePopup("wallpaper") }
         function open(): void { shell.setPopup("wallpaper") }
         function close(): void { if (shell.popup === "wallpaper") shell.setPopup("") }
+    }
+    IpcHandler {
+        target: "assistant"
+        function toggle(): void { shell.togglePopup("assistant") }
+        function open(): void { shell.setPopup("assistant") }
+        function close(): void { if (shell.popup === "assistant") shell.setPopup("") }
     }
     IpcHandler {
         target: "overview"

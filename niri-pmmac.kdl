@@ -17,6 +17,9 @@ binds {
     Mod+Alt+L repeat=false hotkey-overlay-title="pmMac Lock Screen" {
         spawn "qsd77" "locker" "-c" "pmmac";
     }
+    Mod+Ctrl+A repeat=false hotkey-overlay-title="pmMac Assistant" {
+        spawn "qsd77" "ipc" "call" "assistant" "toggle" "-c" "pmmac";
+    }
     Mod+Ctrl+O repeat=false hotkey-overlay-title="Niri Overview" {
         spawn "qsd77" "ipc" "call" "overview" "toggle" "-c" "pmmac";
     }

@@ -1,4 +1,6 @@
 Applications 1.0 Applications.qml
+Assistant 1.0 Assistant.qml
+AssistantPanel 1.0 AssistantPanel.qml
 ControlPanel 1.0 ControlPanel.qml
 Controls 1.0 Controls.qml
 Dock 1.0 Dock.qml

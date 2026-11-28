@@ -11,6 +11,7 @@ PanelWindow {
 
     required property var ui
     required property var controls
+    required property var assistant
     required property var theme
     required property string applicationName
     readonly property string clockMode: clockFile.text().trim()
@@ -215,6 +216,25 @@ PanelWindow {
                 Accessible.name: text + ". " + Texts.tr("Click to switch time format")
                 onClicked: clockFile.setText(bar.twelveHourClock ? "24" : "12")
             }
+
+            // Right-most, where macOS places Siri.
+            BarButton {
+                id: assistantButton
+                horizontalPadding: 6
+                Accessible.name: Texts.tr("Assistant")
+                onClicked: bar.ui.togglePopup("assistant")
+                contentItem: Item {
+                    implicitWidth: 20
+                    implicitHeight: 20
+
+                    AssistantOrb {
+                        anchors.centerIn: parent
+                        busy: bar.assistant.generating || bar.assistant.installing
+                        scale: assistantButton.hovered ? 1.1 : 1
+                        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                    }
+                }
+            }
         }
     }
 
@@ -329,6 +349,103 @@ PanelWindow {
                 startX: 2.5
                 startY: 1
                 PathLine { x: 15.5; y: 13.5 }
+            }
+        }
+    }
+
+    // Colorful orb in the spirit of the Siri button. It spins while the
+    // assistant is generating a reply or downloading a model.
+    component AssistantOrb: Item {
+        id: orb
+        property bool busy: false
+        width: 18
+        height: 18
+
+        // Change speed from the current angle, without a jump.
+        onBusyChanged: {
+            spin.stop()
+            spin.from = swirl.rotation % 360
+            spin.to = spin.from + 360
+            spin.duration = busy ? 1400 : 9000
+            spin.start()
+        }
+
+        // Soft glow behind the orb.
+        Rectangle {
+            anchors.centerIn: parent
+            width: 22
+            height: 22
+            radius: 11
+            color: "#ff5bd7"
+            opacity: orb.busy ? 0.32 : 0.16
+            Behavior on opacity { NumberAnimation { duration: 200 } }
+        }
+
+        Shape {
+            id: swirl
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+
+            RotationAnimation on rotation {
+                id: spin
+                from: 0
+                to: 360
+                duration: 9000
+                loops: Animation.Infinite
+            }
+
+            ShapePath {
+                strokeColor: "transparent"
+                fillGradient: ConicalGradient {
+                    centerX: 9
+                    centerY: 9
+                    angle: 0
+                    GradientStop { position: 0; color: "#ff4fd8" }
+                    GradientStop { position: 0.22; color: "#8b5cff" }
+                    GradientStop { position: 0.45; color: "#2fa8ff" }
+                    GradientStop { position: 0.68; color: "#4ef0d0" }
+                    GradientStop { position: 0.85; color: "#ff9a5c" }
+                    GradientStop { position: 1; color: "#ff4fd8" }
+                }
+                PathAngleArc {
+                    centerX: 9
+                    centerY: 9
+                    radiusX: 8.5
+                    radiusY: 8.5
+                    startAngle: 0
+                    sweepAngle: 360
+                }
+            }
+        }
+
+        // Glassy highlight and dark core, like the Siri orb.
+        Shape {
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+
+            ShapePath {
+                strokeColor: "#59ffffff"
+                strokeWidth: 0.8
+                fillGradient: RadialGradient {
+                    centerX: 9
+                    centerY: 9
+                    centerRadius: 8.5
+                    focalX: 9
+                    focalY: 9
+                    GradientStop { position: 0; color: "#f0ffffff" }
+                    GradientStop { position: 0.22; color: "#99ffffff" }
+                    GradientStop { position: 0.5; color: "#1affffff" }
+                    GradientStop { position: 0.85; color: "#00ffffff" }
+                    GradientStop { position: 1; color: "#33000000" }
+                }
+                PathAngleArc {
+                    centerX: 9
+                    centerY: 9
+                    radiusX: 8.5
+                    radiusY: 8.5
+                    startAngle: 0
+                    sweepAngle: 360
+                }
             }
         }
     }
