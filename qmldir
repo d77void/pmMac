@@ -13,6 +13,7 @@ FilesView 1.0 FilesView.qml
 FilesWindow 1.0 FilesWindow.qml
 GlassPane 1.0 GlassPane.qml
 Launchpad 1.0 Launchpad.qml
+HotCorners 1.0 HotCorners.qml
 LauncherPanel 1.0 LauncherPanel.qml
 LockSurface 1.0 LockSurface.qml
 NetworkPanel 1.0 NetworkPanel.qml

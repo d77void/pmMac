@@ -11,6 +11,9 @@ QtObject {
     property real dockHoverScale: 1.20
     property bool autoHideDock: false
     property bool showLaunchpadInDock: true
+    // Hot Corners: "overview", "launchpad", "launcher", "dashboard",
+    // "notifications", "assistant", "wallpaper", "lock", or "" for nothing.
+    property var hotCorners: ({ topLeft: "", topRight: "", bottomLeft: "", bottomRight: "" })
     property bool backgroundBlur: true
     property real surfaceOpacity: 0.73
 }

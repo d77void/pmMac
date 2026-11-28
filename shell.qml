@@ -52,6 +52,17 @@ ShellRoot {
         popup = name
     }
 
+    function cornerAction(action: string): void {
+        if (action === "overview")
+            overview()
+        else if (action === "lock")
+            sessionAction("lock")
+        else if (action === "launchpad")
+            toggleLaunchpad()
+        else if (["launcher", "dashboard", "notifications", "assistant", "wallpaper"].includes(action))
+            togglePopup(action)
+    }
+
     function overview(): void {
         popup = ""
         niriService.action("toggle-overview")
@@ -114,6 +125,13 @@ ShellRoot {
             theme: shellTheme
             applicationName: shell.applicationName
         }
+    }
+
+    // Settings.qml files from before Hot Corners existed have no hotCorners.
+    HotCorners {
+        screen: shell.screen
+        actions: shellSettings.hotCorners ?? ({})
+        onTriggered: action => shell.cornerAction(action)
     }
 
     Loader {

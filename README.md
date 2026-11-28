@@ -75,6 +75,7 @@ pmmac run --daemonize
 - **Notifications**. New notifications slide in at the top right and leave after a few seconds; hover to keep one on screen, click it to open its app, or use its buttons. Click the date and time in the top bar, or press Mod + Ctrl + N, to open Notification Center with everything you haven't cleared. A dot by the clock marks unread notifications. Turn on **Do Not Disturb** there or in Control Center to silence banners, except urgent ones; a moon shows in the bar while it's on.
 - **Clock**. Right-click the date or time in the top bar to switch between 24-hour and 12-hour formats. pmMac remembers your choice.
 - **Assistant**. Click the colored orb at the right end of the top bar to chat with a model running on your computer through Ollama. Pick or download a model from the list at the top. If none is installed, pmMac downloads `qwen2.5:0.5b`. Press Escape to stop a reply. Closing the panel clears the conversation and unloads the model.
+- **Hot Corners**. They are off by default, as on macOS. Give a screen corner an action in `Settings.qml`, for example `topLeft: "overview"`, and resting the pointer there runs it.
 - **Session**. Click the pmMac icon at the left of the top bar for screen lock, suspend, and other session actions.
 
 The interface supports English and European Portuguese. The date follows your session locale.
