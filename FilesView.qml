@@ -225,6 +225,14 @@ FocusScope {
             keyboardMenuRequested(currentIndex, point.x, point.y)
         } else if (ctrl && event.key === Qt.Key_Space && currentIndex >= 0) {
             files.select(currentIndex, Qt.ControlModifier)
+        } else if (event.key === Qt.Key_Space && !event.modifiers) {
+            // Quick Look, as in Finder.
+            if (files.quickLookOpen)
+                files.quickLookOpen = false
+            else if (currentIndex >= 0 || files.selectedPaths.length)
+                files.quickLookOpen = true
+        } else if (event.key === Qt.Key_Escape && files.quickLookOpen) {
+            files.quickLookOpen = false
         } else if (event.key === Qt.Key_Right && !files.listMode) {
             move(1, extend)
         } else if (event.key === Qt.Key_Left && !files.listMode) {
@@ -253,7 +261,8 @@ FocusScope {
     }
 
     // Esc only clears a selection here; with nothing selected it closes nothing.
-    Keys.onShortcutOverride: event => event.accepted = event.key === Qt.Key_Escape && files.selectedPaths.length > 0
+    Keys.onShortcutOverride: event => event.accepted = event.key === Qt.Key_Escape
+        && (files.selectedPaths.length > 0 || files.quickLookOpen)
 
     Label {
         anchors.centerIn: parent
