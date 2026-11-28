@@ -1,5 +1,6 @@
 //@ pragma IconTheme WhiteSur-pmMac
 //@ pragma StateDir $BASE/pmmac
+//@ pragma UseQApplication
 import QtQuick
 import Quickshell
 import Quickshell.Io
