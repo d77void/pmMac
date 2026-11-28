@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
 
@@ -19,32 +20,77 @@ PanelWindow {
     readonly property var group: apps.groups.find(item => item.key === selectedGroup) ?? null
     readonly property var choices: menuItems()
     readonly property bool choosing: selectedGroup !== "" && !!group
+    // The folder of the open stack, or "".
+    property string openStack: ""
+    readonly property bool stacking: openStack !== ""
+    // Stacks at the end of the Dock: XDG folder names such as "DOWNLOAD",
+    // or paths. Settings.qml files from before stacks fall back to Downloads.
+    readonly property var stacks: (settings.dockStacks ?? ["DOWNLOAD"]).map(stackPath).filter(Boolean)
     readonly property int dockHeight: settings.dockHeight
     property bool revealed: false
-    readonly property bool shown: !settings.autoHideDock || revealed || choosing
+    readonly property bool shown: !settings.autoHideDock || revealed || choosing || stacking
     readonly property int availableWidth: Math.max(1, (screen?.width ?? 800) - 20)
 
     anchors.bottom: true
     margins.bottom: settings.autoHideDock ? 0 : 10
-    implicitWidth: Math.min(availableWidth, Math.max(dockFrame.width, choosing ? 336 : 0))
-    implicitHeight: shown ? dockHeight + (choosing ? picker.height + 8 : 0) : 4
+    implicitWidth: Math.min(availableWidth, Math.max(dockFrame.width, choosing ? 336 : 0, stacking ? 420 : 0))
+    implicitHeight: shown ? dockHeight + (choosing ? picker.height + 8 : stacking ? stackLoader.height + 8 : 0) : 4
     color: "transparent"
     exclusiveZone: settings.autoHideDock ? 0 : dockHeight
     WlrLayershell.namespace: "pmmac-dock"
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.keyboardFocus: choosing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: choosing || stacking ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     BackgroundEffect.blurRegion: theme.blur && shown ? paneBlur : null
     Region {
         id: paneBlur
         item: dockFrame
         radius: dockFrame.radius
         Region { item: dock.choosing ? picker : null; radius: picker.radius }
+        Region { item: dock.stacking ? stackLoader.item : null; radius: 22 }
     }
 
     mask: Region {
         item: dock.shown ? dockFrame : revealStrip
         radius: dock.shown ? dockFrame.radius : 0
         Region { item: dock.choosing ? picker : null; radius: picker.radius }
+        Region { item: dock.stacking ? stackLoader.item : null; radius: 22 }
+    }
+
+    // Only one of the window picker and a stack is open at a time.
+    onSelectedGroupChanged: { if (selectedGroup) openStack = "" }
+    onOpenStackChanged: {
+        if (openStack)
+            selectedGroup = ""
+        else if (settings.autoHideDock && !dockHover.hovered)
+            hideDelay.restart()
+    }
+
+    function stackPath(value: string): string {
+        if (value.startsWith("/"))
+            return value
+        if (value.startsWith("~/"))
+            return Quickshell.env("HOME") + value.slice(1)
+        const fallback = { DOWNLOAD: "Downloads", DOCUMENTS: "Documents", DESKTOP: "Desktop",
+                           PICTURES: "Pictures", MUSIC: "Music", VIDEOS: "Videos" }[value]
+        return userDirs[value] || (fallback ? Quickshell.env("HOME") + "/" + fallback : "")
+    }
+
+    // xdg-user-dirs, so localized folders such as "Transferências" work.
+    readonly property var userDirs: {
+        const dirs = {}
+        for (const line of userDirsFile.text().split("\n")) {
+            const match = /^XDG_([A-Z]+)_DIR="(.*)"$/.exec(line.trim())
+            if (match)
+                dirs[match[1]] = match[2].replace(/^\$HOME/, Quickshell.env("HOME"))
+        }
+        return dirs
+    }
+
+    FileView {
+        id: userDirsFile
+        path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/user-dirs.dirs"
+        blockLoading: true
+        printErrors: false
     }
 
     onChoosingChanged: {
@@ -55,7 +101,7 @@ PanelWindow {
     Timer {
         id: hideDelay
         interval: 520
-        onTriggered: { if (!dockHover.hovered && !dock.choosing) dock.revealed = false }
+        onTriggered: { if (!dockHover.hovered && !dock.choosing && !dock.stacking) dock.revealed = false }
     }
 
     Item {
@@ -290,7 +336,81 @@ PanelWindow {
                         }
                     }
                 }
+
+                // Divider before the stacks, as in the macOS Dock.
+                Item {
+                    visible: dock.stacks.length > 0
+                    width: 9
+                    height: appsRow.height
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 1
+                        height: parent.height * 0.55
+                        color: "#33ffffff"
+                    }
+                }
+
+                Repeater {
+                    model: dock.stacks
+
+                    delegate: Control {
+                        id: stackTile
+                        required property string modelData
+                        readonly property bool open: dock.openStack === modelData
+                        padding: 0
+                        topInset: 4
+                        bottomInset: 8
+                        width: Math.max(40, Math.round(appsRow.height * 0.94))
+                        height: appsRow.height
+                        hoverEnabled: true
+                        Accessible.role: Accessible.Button
+                        Accessible.name: modelData.slice(modelData.lastIndexOf("/") + 1)
+                        ToolTip.visible: hovered && !open
+                        ToolTip.delay: 700
+                        ToolTip.text: Accessible.name
+
+                        background: Rectangle {
+                            radius: 18
+                            color: stackTile.hovered || stackTile.open ? theme.raised : "transparent"
+                        }
+
+                        contentItem: Item {
+                            IconImage {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: Math.max(0, parent.height - implicitSize - 9)
+                                implicitSize: Math.min(44, Math.max(16,
+                                    Math.floor((parent.height - 11) / Math.max(1, settings.dockHoverScale))))
+                                transformOrigin: Item.Bottom
+                                scale: stackTile.hovered ? settings.dockHoverScale : 1
+                                Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                                source: Quickshell.iconPath(stackTile.modelData === dock.userDirs.DOWNLOAD
+                                    || stackTile.modelData.endsWith("/Downloads") ? "folder-download" : "folder", "folder")
+                            }
+                        }
+
+                        TapHandler {
+                            onTapped: dock.openStack = stackTile.open ? "" : stackTile.modelData
+                        }
+                    }
+                }
             }
+        }
+    }
+
+    Loader {
+        id: stackLoader
+        active: dock.stacking
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: dockFrame.top
+        anchors.bottomMargin: 8
+        width: Math.min(parent.width, 420)
+        height: item ? item.height : 0
+        sourceComponent: DockStack {
+            width: stackLoader.width
+            path: dock.openStack
+            theme: dock.theme
+            onDone: dock.openStack = ""
+            Component.onCompleted: forceActiveFocus()
         }
     }
 
