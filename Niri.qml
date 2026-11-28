@@ -10,6 +10,8 @@ Scope {
     property bool available: false
     readonly property var focusedWindow: windows.find(window => window.is_focused) ?? null
     property int retryDelay: 250
+    // A screenshot was taken; path is "" when it only went to the clipboard.
+    signal screenshotCaptured(string path)
 
     function action(...args): void {
         Quickshell.execDetached(["niri", "msg", "action", ...args])
@@ -76,6 +78,8 @@ Scope {
                         ? workspace.id === active.id : workspace.is_focused
                 }))
             }
+        } else if (event.ScreenshotCaptured) {
+            root.screenshotCaptured(event.ScreenshotCaptured.path ?? "")
         } else if (event.WorkspaceActiveWindowChanged) {
             const change = event.WorkspaceActiveWindowChanged
             workspaces = workspaces.map(workspace => workspace.id === change.workspace_id

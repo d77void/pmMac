@@ -154,6 +154,13 @@ ShellRoot {
         }
     }
 
+    Screenshot {
+        id: screenshotService
+        screen: shell.screen
+        niri: niriService
+        theme: shellTheme
+    }
+
     Loader {
         active: !!shell.screen && controlService.osdVisible
         sourceComponent: Osd {
@@ -257,6 +264,13 @@ ShellRoot {
         function close(): void { if (shell.popup === "notifications") shell.setPopup("") }
         function clear(): void { notificationService.clearAll() }
         function doNotDisturbToggle(): void { notificationService.setDoNotDisturb(!notificationService.doNotDisturb) }
+    }
+    IpcHandler {
+        target: "screenshot"
+        function toolbar(): void { shell.setPopup(""); shell.setLaunchpad(false); screenshotService.toggleToolbar() }
+        function screen(): void { screenshotService.capture("screen") }
+        function window(): void { screenshotService.capture("window") }
+        function selection(): void { screenshotService.capture("area") }
     }
     IpcHandler {
         target: "assistant"
