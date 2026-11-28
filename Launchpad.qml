@@ -204,7 +204,9 @@ PanelWindow {
             highlightMoveDuration: 260
             boundsBehavior: Flickable.StopAtBounds
             clip: true
-            model: pad.pageCount
+            // Build the pages once the size is known, so the grid isn't laid
+            // out first at a placeholder size and then again.
+            model: width > 0 && height > 0 ? pad.pageCount : 0
             onCurrentIndexChanged: {
                 // Swiping to another page moves the keyboard selection along.
                 if (Math.floor(pad.current / pad.perPage) !== currentIndex && pad.results.length)
@@ -266,6 +268,9 @@ PanelWindow {
                                 anchors.bottom: name.top
                                 anchors.bottomMargin: 10
                                 implicitSize: pad.iconSize
+                                // Loading dozens of SVG icons at once held up the
+                                // first frame for seconds; load them in the background.
+                                asynchronous: true
                                 source: pad.apps.icon(tile.modelData)
                                 scale: tileMouse.pressed ? 0.9 : tileMouse.containsMouse ? 1.06 : 1
                                 Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
