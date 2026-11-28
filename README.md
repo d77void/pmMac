@@ -70,6 +70,7 @@ pmmac run --daemonize
 - **Wallpaper**. Open the wallpaper picker and choose an image. It starts in `~/Wallpaper`. The color intensity slider controls how much the wallpaper colors tint the shell.
 - **Clock**. Click the date or time in the top bar to switch between 24-hour and 12-hour formats. pmMac remembers your choice.
 - **Assistant**. Click the colored orb at the right end of the top bar to chat with a model running on your computer through Ollama. Pick or download a model from the list at the top. If none is installed, pmMac downloads `qwen2.5:0.5b`. Press Escape to stop a reply. Closing the panel clears the conversation and unloads the model.
+- **Screenshots**. Press Mod + Shift + 3 for the whole screen or Mod + Shift + 4 to select an area. Mod + Shift + 5 opens a toolbar to capture the screen, the active window, or a selection, with an optional 5 or 10 second timer and the pointer shown or hidden. Each screenshot is copied to the clipboard and saved by Niri (in `~/Pictures/Screenshots` unless you set `screenshot-path`), and a thumbnail appears in the bottom-right corner for a few seconds; click it to open the picture.
 - **Session**. Click the pmMac icon at the left of the top bar for screen lock, suspend, and other session actions.
 
 The interface supports English and European Portuguese. The date follows your session locale.
@@ -86,6 +87,7 @@ The interface supports English and European Portuguese. The date follows your se
 | Mod + Ctrl + S | Open the session menu |
 | Mod + Ctrl + A | Open the assistant |
 | Mod + Ctrl + O | Open Niri's overview |
+| Mod + Shift + 3 / 4 / 5 | Screenshot the screen, a selection, or open the screenshot toolbar |
 | Mod + Alt + L | Lock the screen |
 | Volume and brightness keys | Adjust the level and show its percentage |
 

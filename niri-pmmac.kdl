@@ -5,6 +5,12 @@ binds {
     Mod+Ctrl+Space repeat=false hotkey-overlay-title="pmMac Search" {
         spawn "qsd77" "launcher" "-c" "pmmac";
     }
+    // macOS screenshot keys: whole screen, a selection, and the toolbar.
+    Mod+Shift+3 repeat=false hotkey-overlay-title="Screenshot the Screen" { screenshot-screen; }
+    Mod+Shift+4 repeat=false hotkey-overlay-title="Screenshot a Selection" { screenshot; }
+    Mod+Shift+5 repeat=false hotkey-overlay-title="pmMac Screenshot Toolbar" {
+        spawn "qsd77" "ipc" "call" "screenshot" "toolbar" "-c" "pmmac";
+    }
     Mod+Ctrl+Shift+C repeat=false hotkey-overlay-title="pmMac Control Center" {
         spawn "qsd77" "dashboard" "-c" "pmmac";
     }

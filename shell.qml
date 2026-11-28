@@ -94,6 +94,13 @@ ShellRoot {
         }
     }
 
+    Screenshot {
+        id: screenshotService
+        screen: shell.screen
+        niri: niriService
+        theme: shellTheme
+    }
+
     Loader {
         active: !!shell.screen && controlService.osdVisible
         sourceComponent: Osd {
@@ -169,6 +176,13 @@ ShellRoot {
         function toggle(): void { shell.togglePopup("wallpaper") }
         function open(): void { shell.setPopup("wallpaper") }
         function close(): void { if (shell.popup === "wallpaper") shell.setPopup("") }
+    }
+    IpcHandler {
+        target: "screenshot"
+        function toolbar(): void { shell.setPopup(""); screenshotService.toggleToolbar() }
+        function screen(): void { screenshotService.capture("screen") }
+        function window(): void { screenshotService.capture("window") }
+        function selection(): void { screenshotService.capture("area") }
     }
     IpcHandler {
         target: "assistant"
