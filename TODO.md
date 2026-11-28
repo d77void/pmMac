@@ -17,7 +17,7 @@ Reinicia o pmMac depois de `git pull` (ou `make install`). Ver erros com `qs log
 - [ ] **Dock**: altura de 64 px e Launchpad no início.
 - [x] **Stacks** (Transferências no fim da Dock): mostram os ficheiros da pasta e abrem por cima da Dock.
 - [ ] **Barra**: rede, volume com %, ícones da bandeja, ☾ do Não incomodar, ponto de notificações por ler, orbe do assistente.
-- [ ] **Launchpad** (Mod+Ctrl+G): páginas, pesquisa, setas, Esc, clique direito para fixar na Dock. Já abre em ~0,25 s (antes ~2 s) e abre apps D-Bus como o Geary e o Telegram.
+- [ ] **Launchpad** (Mod+Ctrl+G): páginas, pesquisa, setas, Esc, clique direito para fixar na Dock. Já abre em ~0,25 s (antes ~2 s) e abre apps D-Bus como o Geary e o Telegram, também depois de um login novo.
 - [ ] **Notificações**:
   ```sh
   notify-send "Olá" "Teste"
@@ -32,7 +32,7 @@ Reinicia o pmMac depois de `git pull` (ou `make install`). Ver erros com `qs log
 - [ ] **Capturas**: Mod+Shift+3, Mod+Shift+4, Mod+Shift+5 (barra e temporizador), miniatura no canto.
 - [ ] **Files**: Espaço para a pré-visualização rápida (imagem, texto, PDF, vídeo, pasta). Precisa do `pdftoppm` e do QtMultimedia.
 - [ ] **Assistente** (orbe ou Mod+Ctrl+A) com o Ollama a correr.
-- [ ] **`colours-pmMac.kdl`**: cantos, sombras, borda e o alternador Mod+Tab com o estilo do pmMac.
+- [x] **`colours-pmMac.kdl`**: cantos, sombras, borda e o alternador Mod+Tab com o estilo do pmMac.
 - [ ] **Cantos ativos**: vêm desligados. Para testar, põe `topLeft: "overview"` no `Settings.qml`.
 
 ## 3. Corrigido no ecrã (2026-11-28)
