@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Quickshell.Bluetooth
 
 ColumnLayout {
     id: panel
@@ -12,6 +13,9 @@ ColumnLayout {
 
     spacing: 9
 
+    readonly property var adapter: Bluetooth.defaultAdapter
+    readonly property var connectedDevices: adapter ? adapter.devices.values.filter(device => device.connected) : []
+
     PanelLabel {
         text: Texts.tr("Control Center")
         color: panel.theme.text
@@ -19,9 +23,11 @@ ColumnLayout {
         font.weight: Font.DemiBold
     }
 
-    RowLayout {
+    GridLayout {
         Layout.fillWidth: true
-        spacing: 8
+        columns: 2
+        columnSpacing: 8
+        rowSpacing: 8
 
         StatusTile {
             caption: Texts.tr("Network")
@@ -30,6 +36,17 @@ ColumnLayout {
             onClicked: panel.ui.setPopup("network")
         }
         StatusTile {
+            caption: "Bluetooth"
+            detail: !panel.adapter ? Texts.tr("Unavailable")
+                : !panel.adapter.enabled ? Texts.tr("Off")
+                : panel.connectedDevices.length ? panel.connectedDevices.map(device => device.name).join(", ")
+                : Texts.tr("On")
+            note: Texts.tr("Click to configure")
+            selected: panel.connectedDevices.length > 0
+            onClicked: panel.ui.setPopup("bluetooth")
+        }
+        StatusTile {
+            Layout.columnSpan: 2
             visible: panel.controls.hasBattery
             caption: Texts.tr("Battery") + " · " + panel.controls.batteryPercent + "%"
             detail: panel.controls.batteryStatus
@@ -54,6 +71,13 @@ ColumnLayout {
                 ? Texts.tr("%1 kept").arg(panel.notifications.history.length) : Texts.tr("None")
             onClicked: panel.ui.setPopup("notifications")
         }
+    }
+
+    NowPlaying {
+        Layout.fillWidth: true
+        visible: !!panel.controls.player
+        player: panel.controls.player
+        theme: panel.theme
     }
 
     ColumnLayout {
@@ -127,6 +151,7 @@ ColumnLayout {
         signal clicked()
         Layout.fillWidth: true
         Layout.minimumWidth: 0
+        Layout.preferredWidth: 1 // equal columns
         implicitHeight: note ? 68 : 52
         radius: 16
         color: selected ? panel.theme.withAlpha(panel.theme.accent, tileMouse.containsMouse ? 0.32 : 0.24)

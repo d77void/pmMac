@@ -42,6 +42,18 @@ binds {
     XF86AudioMute allow-when-locked=true repeat=false {
         spawn "qsd77" "ipc" "call" "osd" "volumeMuteToggle" "-c" "pmmac";
     }
+    XF86AudioPlay allow-when-locked=true repeat=false {
+        spawn "qsd77" "ipc" "call" "media" "playPause" "-c" "pmmac";
+    }
+    XF86AudioPause allow-when-locked=true repeat=false {
+        spawn "qsd77" "ipc" "call" "media" "playPause" "-c" "pmmac";
+    }
+    XF86AudioNext allow-when-locked=true repeat=false {
+        spawn "qsd77" "ipc" "call" "media" "next" "-c" "pmmac";
+    }
+    XF86AudioPrev allow-when-locked=true repeat=false {
+        spawn "qsd77" "ipc" "call" "media" "previous" "-c" "pmmac";
+    }
     XF86MonBrightnessUp allow-when-locked=true {
         spawn "qsd77" "ipc" "call" "osd" "brightnessUp" "-c" "pmmac";
     }

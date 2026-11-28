@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Networking
+import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 
@@ -30,6 +31,16 @@ Scope {
         : [PowerProfile.PowerSaver, PowerProfile.Balanced]
     readonly property int powerProfile: PowerProfiles.profile
     property int brightness: -1
+    // The media player Now Playing and the media keys control: the one
+    // playing, else the last one that played, else the first one.
+    property var lastPlayer: null
+    readonly property var players: Mpris.players.values
+    readonly property var player: players.find(item => item.isPlaying)
+        ?? (players.includes(lastPlayer) ? lastPlayer : null) ?? players[0] ?? null
+    onPlayerChanged: {
+        if (player?.isPlaying)
+            lastPlayer = player
+    }
     readonly property string network: Networking.backend !== NetworkBackendType.NetworkManager
         ? "Unavailable" : Networking.devices.values.some(device => device.connected) ? "connected" : "disconnected"
     // Top bar network indicator: Ethernet when a cable is connected,
@@ -108,6 +119,21 @@ Scope {
             audio.muted = !audio.muted
             show(audio.muted ? Texts.tr("Volume · Muted") : Texts.tr("Volume"), audio.muted ? 0 : audio.volume)
         }
+    }
+
+    function playPause(): void {
+        if (player?.canTogglePlaying)
+            player.togglePlaying()
+    }
+
+    function nextTrack(): void {
+        if (player?.canGoNext)
+            player.next()
+    }
+
+    function previousTrack(): void {
+        if (player?.canGoPrevious)
+            player.previous()
     }
 
     function refresh(): void {

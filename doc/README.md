@@ -59,7 +59,7 @@ qsd77 ipc call launcher open -c pmmac
 qsd77 ipc call osd volumeUp -c pmmac
 ```
 
-The `launcher`, `launchpad`, `dashboard`, `session`, `wallpaper`, `assistant`, and `notifications` IPC targets each expose `toggle`, `open`, and `close`. `notifications` also has `clear` and `doNotDisturbToggle`. Use `overview toggle` for the Niri overview and `lockscreen lock` for screen locking. Run the following to inspect the available methods and logs on a system-wide installation.
+The `launcher`, `launchpad`, `dashboard`, `session`, `wallpaper`, `assistant`, and `notifications` IPC targets each expose `toggle`, `open`, and `close`. `notifications` also has `clear` and `doNotDisturbToggle`, and the `media` target has `playPause`, `next`, and `previous`. Use `overview toggle` for the Niri overview and `lockscreen lock` for screen locking. Run the following to inspect the available methods and logs on a system-wide installation.
 
 ```sh
 XDG_CONFIG_DIRS="/usr/share:${XDG_CONFIG_DIRS:-/etc/xdg}" qs ipc -c pmmac show

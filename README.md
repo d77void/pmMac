@@ -24,6 +24,8 @@ To download and install from the checkout, have Git, GNU Make, Bash, curl, tar, 
 | Network panel | NetworkManager. Add `nm-connection-editor` for advanced connection settings. |
 | Volume, brightness, and battery | PipeWire, `brightnessctl`, and UPower |
 | Notifications | Nothing extra. Stop any other notification daemon, such as mako, dunst, or swaync, since only one can run. |
+| Bluetooth | BlueZ (`bluetoothd`). Devices that ask for a PIN need a pairing agent such as `bluetoothctl` or Blueman. |
+| Media controls | Any player that supports MPRIS, which most do |
 | Power modes and session actions | power-profiles-daemon and either elogind or systemd-logind |
 | Assistant | A local [Ollama](https://ollama.com) service and `curl`. `nvidia-smi`, `rocm-smi`, or `lspci` help suggest a model size. |
 | Screen locking | Quickshell with PAM support and the `/etc/pam.d/amorphis` policy from [Amorphis](https://github.com/dani-77/amorphis) |
@@ -68,7 +70,7 @@ pmmac run --daemonize
 - **Dock**. Click an app to launch or focus it. Click it again while focused to hide its windows, then click once more to bring them back. Right-click to pick a window or pin or unpin the app.
 - **Launchpad**. Click the grid icon at the start of the Dock, or press Mod + Ctrl + G, to see every app as a large icon on blurred glass. Type to search, use the arrow keys and Enter, scroll or click the dots to change page, and right-click an app to pin it to the Dock. Click empty space or press Escape to close.
 - **Search**. Type an app name and press Enter to launch it. Use the arrow keys to move between results and Escape to close the panel.
-- **Control Center**. Adjust volume and brightness, open **Network** to connect to Wi-Fi, or click **Battery** to cycle through the available power modes. The top bar shows the battery percentage and charging state.
+- **Control Center**. Adjust volume and brightness, open **Network** to connect to Wi-Fi or **Bluetooth** to pair and connect devices (with their battery levels), or click **Battery** to cycle through the available power modes. While music or a video plays, **Now Playing** shows the cover, title, and artist, with play, pause, skip, and a progress bar you can drag; click the cover to bring the player forward. The media keys control the same player. The top bar shows the battery percentage and charging state.
 - **Wallpaper**. Open the wallpaper picker and choose an image. It starts in `~/Wallpaper`. The color intensity slider controls how much the wallpaper colors tint the shell.
 - **Notifications**. New notifications slide in at the top right and leave after a few seconds; hover to keep one on screen, click it to open its app, or use its buttons. Click the date and time in the top bar, or press Mod + Ctrl + N, to open Notification Center with everything you haven't cleared. A dot by the clock marks unread notifications. Turn on **Do Not Disturb** there or in Control Center to silence banners, except urgent ones; a moon shows in the bar while it's on.
 - **Clock**. Right-click the date or time in the top bar to switch between 24-hour and 12-hour formats. pmMac remembers your choice.
@@ -93,6 +95,7 @@ The interface supports English and European Portuguese. The date follows your se
 | Mod + Ctrl + O | Open Niri's overview |
 | Mod + Alt + L | Lock the screen |
 | Volume and brightness keys | Adjust the level and show its percentage |
+| Play, next, and previous keys | Control the player shown in Now Playing |
 
 See the [advanced user and developer guide](doc/README.md) for customization, diagnostics, and packaging.
 
