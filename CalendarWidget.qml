@@ -56,12 +56,14 @@ Rectangle {
         anchors.margins: 12
         spacing: 6
 
-        // Today, large, as the widget's title.
+        // Today, large, as the widget's title; another month shows just its
+        // name, so the weekday never belongs to a different month.
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
 
             Label {
+                visible: widget.showingToday
                 text: widget.today.getDate()
                 color: widget.theme.accent
                 font.family: widget.theme.font
@@ -73,6 +75,7 @@ Rectangle {
                 spacing: 0
                 Label {
                     Layout.fillWidth: true
+                    visible: widget.showingToday
                     text: widget.capitalize(widget.locale.dayName(widget.today.getDay(), Locale.LongFormat))
                     color: widget.theme.text
                     font.family: widget.theme.font
@@ -84,9 +87,10 @@ Rectangle {
                     Layout.fillWidth: true
                     text: widget.capitalize(widget.locale.standaloneMonthName(widget.month, Locale.LongFormat))
                         + " " + widget.year
-                    color: widget.theme.muted
+                    color: widget.showingToday ? widget.theme.muted : widget.theme.text
                     font.family: widget.theme.font
-                    font.pixelSize: 12
+                    font.pixelSize: widget.showingToday ? 12 : 15
+                    font.weight: widget.showingToday ? Font.Normal : Font.DemiBold
                     elide: Text.ElideRight
                 }
             }
