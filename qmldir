@@ -6,6 +6,7 @@ CalendarWidget 1.0 CalendarWidget.qml
 ControlPanel 1.0 ControlPanel.qml
 Controls 1.0 Controls.qml
 Dock 1.0 Dock.qml
+DockStack 1.0 DockStack.qml
 FilesOps 1.0 FilesOps.qml
 FilesQuickLook 1.0 FilesQuickLook.qml
 FilesSidebar 1.0 FilesSidebar.qml

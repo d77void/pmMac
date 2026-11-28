@@ -11,6 +11,9 @@ QtObject {
     property real dockHoverScale: 1.20
     property bool autoHideDock: false
     property bool showLaunchpadInDock: true
+    // Folders shown as stacks at the end of the dock: XDG names such as
+    // "DOWNLOAD" or "DOCUMENTS", or paths. [] shows none.
+    property list<string> dockStacks: ["DOWNLOAD"]
     // Hot Corners: "overview", "launchpad", "launcher", "dashboard",
     // "notifications", "assistant", "wallpaper", "lock", or "" for nothing.
     property var hotCorners: ({ topLeft: "", topRight: "", bottomLeft: "", bottomRight: "" })

@@ -258,6 +258,7 @@ QtObject {
         "Today": "Hoje",
         "Previous Month": "Mês anterior",
         "Next Month": "Mês seguinte",
+        "Open in Files": "Abrir em Ficheiros",
         "Wallpaper": "Fundo",
         "Window": "Janela",
         "asleep": "Em suspensão",
