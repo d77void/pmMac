@@ -57,7 +57,7 @@ qsd77 ipc call launcher open -c pmmac
 qsd77 ipc call osd volumeUp -c pmmac
 ```
 
-The `launcher`, `dashboard`, `session`, `wallpaper`, and `assistant` IPC targets each expose `toggle`, `open`, and `close`. Use `overview toggle` for the Niri overview and `lockscreen lock` for screen locking. Run the following to inspect the available methods and logs on a system-wide installation.
+The `launcher`, `dashboard`, `session`, `wallpaper`, and `assistant` IPC targets each expose `toggle`, `open`, and `close`. The `media` target has `playPause`, `next`, and `previous`. Use `overview toggle` for the Niri overview and `lockscreen lock` for screen locking. Run the following to inspect the available methods and logs on a system-wide installation.
 
 ```sh
 XDG_CONFIG_DIRS="/usr/share:${XDG_CONFIG_DIRS:-/etc/xdg}" qs ipc -c pmmac show

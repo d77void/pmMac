@@ -23,6 +23,8 @@ To download and install from the checkout, have Git, GNU Make, Bash, curl, tar, 
 | Wallpapers and matching colors | `awww`, `awww-daemon`, and Matugen 4 |
 | Network panel | NetworkManager. Add `nm-connection-editor` for advanced connection settings. |
 | Volume, brightness, and battery | PipeWire, `brightnessctl`, and UPower |
+| Bluetooth | BlueZ (`bluetoothd`). Devices that ask for a PIN need a pairing agent such as `bluetoothctl` or Blueman. |
+| Media controls | Any player that supports MPRIS, which most do |
 | Power modes and session actions | power-profiles-daemon and either elogind or systemd-logind |
 | Assistant | A local [Ollama](https://ollama.com) service and `curl`. `nvidia-smi`, `rocm-smi`, or `lspci` help suggest a model size. |
 | Screen locking | Quickshell with PAM support and the `/etc/pam.d/amorphis` policy from [Amorphis](https://github.com/dani-77/amorphis) |
@@ -66,7 +68,7 @@ pmmac run --daemonize
 
 - **Dock**. Click an app to launch or focus it. Click it again while focused to hide its windows, then click once more to bring them back. Right-click to pick a window or pin or unpin the app.
 - **Search**. Type an app name and press Enter to launch it. Use the arrow keys to move between results and Escape to close the panel.
-- **Control Center**. Adjust volume and brightness, open **Network** to connect to Wi-Fi, or click **Battery** to cycle through the available power modes. The top bar shows the battery percentage and charging state.
+- **Control Center**. Adjust volume and brightness, open **Network** to connect to Wi-Fi or **Bluetooth** to pair and connect devices (with their battery levels), or click **Battery** to cycle through the available power modes. While music or a video plays, **Now Playing** shows the cover, title, and artist, with play, pause, skip, and a progress bar you can drag; click the cover to bring the player forward. The media keys control the same player. The top bar shows the battery percentage and charging state.
 - **Wallpaper**. Open the wallpaper picker and choose an image. It starts in `~/Wallpaper`. The color intensity slider controls how much the wallpaper colors tint the shell.
 - **Clock**. Click the date or time in the top bar to switch between 24-hour and 12-hour formats. pmMac remembers your choice.
 - **Assistant**. Click the colored orb at the right end of the top bar to chat with a model running on your computer through Ollama. Pick or download a model from the list at the top. If none is installed, pmMac downloads `qwen2.5:0.5b`. Press Escape to stop a reply. Closing the panel clears the conversation and unloads the model.
@@ -88,6 +90,7 @@ The interface supports English and European Portuguese. The date follows your se
 | Mod + Ctrl + O | Open Niri's overview |
 | Mod + Alt + L | Lock the screen |
 | Volume and brightness keys | Adjust the level and show its percentage |
+| Play, next, and previous keys | Control the player shown in Now Playing |
 
 See the [advanced user and developer guide](doc/README.md) for customization, diagnostics, and packaging.
 

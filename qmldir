@@ -1,6 +1,7 @@
 Applications 1.0 Applications.qml
 Assistant 1.0 Assistant.qml
 AssistantPanel 1.0 AssistantPanel.qml
+BluetoothPanel 1.0 BluetoothPanel.qml
 ControlPanel 1.0 ControlPanel.qml
 Controls 1.0 Controls.qml
 Dock 1.0 Dock.qml
@@ -13,6 +14,7 @@ GlassPane 1.0 GlassPane.qml
 LauncherPanel 1.0 LauncherPanel.qml
 LockSurface 1.0 LockSurface.qml
 NetworkPanel 1.0 NetworkPanel.qml
+NowPlaying 1.0 NowPlaying.qml
 Niri 1.0 Niri.qml
 Osd 1.0 Osd.qml
 PopupSurface 1.0 PopupSurface.qml

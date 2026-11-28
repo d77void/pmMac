@@ -112,13 +112,15 @@ ShellRoot {
             onLeft: shell.popup === "session"
             implicitWidth: Math.max(1, Math.min(shell.screen?.width - 28 || 260,
                 shell.popup === "wallpaper" ? 706 : shell.popup === "launcher" ? 540 : shell.popup === "assistant" ? 560
-                : shell.popup === "network" ? 390 : 326))
+                : shell.popup === "network" || shell.popup === "bluetooth" ? 390 : 326))
             implicitHeight: {
-                const heights = { launcher: 356, dashboard: 326, session: 290, wallpaper: 496, network: 475, assistant: 620 }
+                // Control Center grows for the battery tile and Now Playing.
+                const dashboard = 336 + (controlService.hasBattery ? 76 : 0) + (controlService.player ? 112 : 0)
+                const heights = { launcher: 356, dashboard, session: 290, wallpaper: 496, network: 475, bluetooth: 475, assistant: 620 }
                 return Math.max(1, Math.min(shell.screen?.height - 60 || 200, heights[shell.popup] ?? 200))
             }
             body: {
-                const panels = { launcher, dashboard, session, wallpaper, network, assistant }
+                const panels = { launcher, dashboard, session, wallpaper, network, bluetooth, assistant }
                 return panels[shell.popup] ?? null
             }
             onDismissed: shell.popup = ""
@@ -134,6 +136,7 @@ ShellRoot {
         }
     }
     Component { id: network; NetworkPanel { ui: shell; theme: shellTheme } }
+    Component { id: bluetooth; BluetoothPanel { ui: shell; theme: shellTheme } }
     Component { id: assistant; AssistantPanel { assistant: assistantService; theme: shellTheme } }
     Component { id: dashboard; ControlPanel { controls: controlService; ui: shell; theme: shellTheme } }
     Component { id: session; SessionPanel { ui: shell; theme: shellTheme } }
@@ -169,6 +172,13 @@ ShellRoot {
         function toggle(): void { shell.togglePopup("wallpaper") }
         function open(): void { shell.setPopup("wallpaper") }
         function close(): void { if (shell.popup === "wallpaper") shell.setPopup("") }
+    }
+    // Media keys control whichever player Now Playing shows.
+    IpcHandler {
+        target: "media"
+        function playPause(): void { controlService.playPause() }
+        function next(): void { controlService.nextTrack() }
+        function previous(): void { controlService.previousTrack() }
     }
     IpcHandler {
         target: "assistant"
