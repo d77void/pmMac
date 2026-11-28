@@ -28,6 +28,10 @@ FloatingWindow {
     property int anchorIndex: -1
     property var clipboard: ({ paths: [], move: false })
     property string message: ""
+    property bool quickLookOpen: false
+    // The item Quick Look shows: the focused one, else the first selected.
+    readonly property var quickLookEntry: entries[listing.currentIndex]
+        ?? entries.find(entry => selected[entry.path]) ?? null
     readonly property bool inTrash: path === trashPath
     readonly property var selectedPaths: entries.filter(entry => selected[entry.path]).map(entry => entry.path)
 
@@ -283,7 +287,10 @@ FloatingWindow {
         selected = next
     }
 
-    onPathChanged: ops.updateFreeSpace(path)
+    onPathChanged: {
+        quickLookOpen = false
+        ops.updateFreeSpace(path)
+    }
     onSearchTextChanged: Qt.callLater(rebuild)
     Component.onCompleted: ops.updateFreeSpace(path)
 
@@ -921,6 +928,21 @@ FloatingWindow {
     }
 
     // ── Keyboard shortcuts ───────────────────────────────
+    FilesQuickLook {
+        anchors.fill: parent
+        z: 50
+        theme: window.theme
+        files: window
+        ops: ops
+        view: listing
+        entry: window.quickLookEntry
+        open: window.quickLookOpen
+        onCloseRequested: {
+            window.quickLookOpen = false
+            listing.forceActiveFocus()
+        }
+    }
+
     Shortcut { sequences: ["Alt+Left", "Back"]; onActivated: window.goBack() }
     Shortcut { sequences: ["Alt+Right", "Forward"]; onActivated: window.goForward() }
     Shortcut { sequence: "Alt+Up"; onActivated: window.goUp() }

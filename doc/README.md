@@ -108,7 +108,7 @@ pmmac files ~/Downloads
 qs --path "$PWD/files.qml"
 ```
 
-It needs `gio` from GLib for the trash and Open With, `xdg-open` and `xdg-mime` from xdg-utils, `wl-copy` and `wl-paste` from wl-clipboard, `lsblk` and `udevadm` for the drive list, `udisksctl` from UDisks to mount drives, and coreutils. It follows pmMac's wallpaper colors, blur, and transparency settings.
+Quick Look previews images, text and code, PDFs (first page, with `pdftoppm` from Poppler), audio and video (with QtMultimedia), and folders. It needs `gio` from GLib for the trash and Open With, `xdg-open` and `xdg-mime` from xdg-utils, `wl-copy` and `wl-paste` from wl-clipboard, `lsblk` and `udevadm` for the drive list, `udisksctl` from UDisks to mount drives, and coreutils. It follows pmMac's wallpaper colors, blur, and transparency settings.
 
 - **Clipboard**. Copy and Cut put the files on the system clipboard, so other apps can paste them. Paste takes files copied in other apps too.
 - **Drag and drop**. Drag items to a folder, a place in the sidebar, or another app. Within one drive they move, and between drives they copy. Items dropped from other apps are usually copied. Drag across empty space to select with a rectangle.
@@ -134,6 +134,7 @@ It needs `gio` from GLib for the trash and Open With, `xdg-open` and `xdg-mime` 
 | F2, Ctrl + Shift + N | Rename, new folder |
 | Menu, Shift + F10 | Context menu |
 | Typing a name | Jump to it |
+| Space | Quick Look: preview the item, keep using the arrow keys, and press Space or Escape to close |
 
 When a name is taken, Files asks whether to keep both, skip, or replace. Keeping both names the copy like `photo (2).jpg`.
 
