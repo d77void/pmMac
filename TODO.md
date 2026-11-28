@@ -26,7 +26,8 @@ Reinicia o pmMac depois de `git pull` (ou `make install`). Ver erros com `qs log
   ```
   Verifica os avisos, a Central (clique no relógio ou Mod+Ctrl+N), o calendário e o Não incomodar. Desliga antes o mako, dunst ou swaync.
 - [ ] **Relógio**: clique abre a Central; clique direito alterna 12/24 h.
-- [ ] **Centro de Controlo**: A tocar agora com música a tocar, teclas multimédia, painel de Bluetooth (o interruptor já aparece inteiro).
+- [x] **Centro de Controlo**: A tocar agora com música a tocar e teclas multimédia.
+- [ ] **Bluetooth**: ligar e desligar dispositivos (rato, comando) a partir do painel e ver a bateria. O interruptor já aparece inteiro.
 - [ ] **Pesquisa** (Mod+Ctrl+Space): contas (`2*17+3`, `15% * 80`), ficheiros, ações. Enter numa conta copia o resultado.
 - [ ] **Emojis** (Mod+Ctrl+E): pesquisa em português, categorias e recentes. Instala o `wtype` para escrever o emoji diretamente na app.
 - [ ] **Capturas**: Mod+Shift+3, Mod+Shift+4, Mod+Shift+5 (barra e temporizador), miniatura no canto.
