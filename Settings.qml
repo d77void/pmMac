@@ -10,6 +10,9 @@ QtObject {
     property int dockHeight: 64
     property real dockHoverScale: 1.20
     property bool autoHideDock: false
+    // Hot Corners: "overview", "launcher", "dashboard", "assistant",
+    // "wallpaper", "lock", or "" for nothing.
+    property var hotCorners: ({ topLeft: "overview", topRight: "", bottomLeft: "", bottomRight: "" })
     property bool backgroundBlur: true
     property real surfaceOpacity: 0.73
 }
