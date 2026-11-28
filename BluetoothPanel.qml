@@ -62,10 +62,15 @@ ColumnLayout {
             enabled: panel.adapter?.state !== BluetoothAdapterState.Blocked
             checked: panel.powered
             padding: 0
+            // Size the switch to its track, since it has no label to size it.
+            implicitWidth: implicitIndicatorWidth
+            implicitHeight: implicitIndicatorHeight
             Accessible.name: "Bluetooth"
             onToggled: panel.adapter.enabled = checked
 
             indicator: Rectangle {
+                x: 0
+                y: (power.height - height) / 2
                 implicitWidth: 40
                 implicitHeight: 24
                 radius: height / 2
