@@ -10,7 +10,7 @@ PMMAC_COMMAND := $(DESTDIR)$(BINDIR)/pmmac
 PMMAC_DESKTOP_FILE := $(DESTDIR)$(DATA_HOME)/applications/pmmac-files.desktop
 PMMAC_ICON_DIR := $(DESTDIR)$(DATA_HOME)/icons/WhiteSur-pmMac
 SHELL_FILES := $(filter-out Settings.qml,$(wildcard *.qml)) $(wildcard *.js) qmldir matugen.toml \
-	wallpaper.py window-state.py terminal.sh niri-pmmac.kdl colours-pmMac.kdl LICENSE
+	wallpaper.py window-state.py terminal.sh niri-pmmac.kdl colours-pmMac.kdl spitfire-pmmac.lua LICENSE
 
 WHITESUR_REV := 73d8040da51a9ed74e47c7366e7e9ff437601a5c
 WHITESUR_URL := https://codeload.github.com/vinceliuice/WhiteSur-icon-theme/tar.gz/$(WHITESUR_REV)
@@ -46,7 +46,7 @@ install: install-icons
 			install -D -m 755 -- pmmac "$(PMMAC_COMMAND)"; \
 		fi; \
 		install -D -m 644 -- pmmac-files.desktop "$(PMMAC_DESKTOP_FILE)"; \
-		printf 'pmMac installed. Niri include: %s/niri-pmmac.kdl\n' "$$config_dir"
+		printf 'pmMac installed. Niri include: %s/niri-pmmac.kdl\nspitfire: dofile("%s/spitfire-pmmac.lua")\n' "$$config_dir" "$$config_dir"
 
 install-user:
 	$(MAKE) install PREFIX="$(HOME)/.local" \

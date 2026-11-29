@@ -14,7 +14,7 @@ Scope {
     id: shot
 
     required property var screen
-    required property var niri
+    required property var compositor
     required property var theme
 
     property bool toolbarOpen: false
@@ -41,11 +41,11 @@ Scope {
     function run(kind: string): void {
         const pointer = showPointer ? "true" : "false"
         if (kind === "screen")
-            niri.action("screenshot-screen", "--show-pointer", pointer)
+            compositor.action("screenshot-screen", "--show-pointer", pointer)
         else if (kind === "window")
-            niri.action("screenshot-window")
+            compositor.action("screenshot-window")
         else
-            niri.action("screenshot", "--show-pointer", pointer)
+            compositor.action("screenshot", "--show-pointer", pointer)
     }
 
     Timer {
@@ -70,7 +70,7 @@ Scope {
     }
 
     Connections {
-        target: shot.niri
+        target: shot.compositor
         function onScreenshotCaptured(path) {
             if (path) {
                 shot.lastPath = ""

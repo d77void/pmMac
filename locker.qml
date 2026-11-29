@@ -27,7 +27,8 @@ ShellRoot {
 
     Component.onCompleted: {
         Quickshell.watchFiles = false
-        if (!Quickshell.env("NIRI_SOCKET"))
+        const desktop = (Quickshell.env("XDG_CURRENT_DESKTOP") ?? "").toLowerCase().split(":")
+        if (!Quickshell.env("NIRI_SOCKET") && !desktop.includes("spitfire"))
             Qt.quit()
         else
             safetyCheck.running = true

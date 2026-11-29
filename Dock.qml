@@ -8,7 +8,7 @@ import Quickshell.Widgets
 
 PanelWindow {
     id: dock
-    required property var niri
+    required property var compositor
     required property var apps
     required property var settings
     required property var theme
@@ -161,17 +161,17 @@ PanelWindow {
         } else if (item.windows.length === 0) {
             selectedGroup = ""
             apps.launch(item.entry)
-        } else if (item.windows.every(window => niri.hidden(window))) {
-            niri.windowAction("restore", item.windows)
+        } else if (item.windows.every(window => compositor.hidden(window))) {
+            compositor.windowAction("restore", item.windows)
         } else if (item.focused) {
             const windows = item.windows.slice().sort((a, b) => Number(b.is_focused) - Number(a.is_focused))
-            niri.windowAction("hide", windows)
+            compositor.windowAction("hide", windows)
         } else if (item.windows.length > 1) {
             openPicker(item, false)
         } else {
             selectedGroup = ""
             if (!item.focused)
-                niri.focusWindow(item.windows[0].id)
+                compositor.focusWindow(item.windows[0].id)
         }
     }
 
@@ -186,7 +186,7 @@ PanelWindow {
             if (choice.key === "launch")
                 apps.launch(entry)
             else
-                niri.focusWindow(choice.windowId)
+                compositor.focusWindow(choice.windowId)
         }
     }
 
@@ -270,11 +270,11 @@ PanelWindow {
                 }
 
                 Label {
-                    visible: !niri.available || apps.groups.length === 0
+                    visible: !compositor.available || apps.groups.length === 0
                     anchors.verticalCenter: parent.verticalCenter
                     leftPadding: 8
                     rightPadding: 8
-                    text: !niri.available ? Texts.tr("Niri disconnected") : Texts.tr("No open applications")
+                    text: !compositor.available ? Texts.tr("Niri disconnected") : Texts.tr("No open applications")
                     color: theme.muted
                     font.family: theme.font
                 }

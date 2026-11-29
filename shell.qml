@@ -8,9 +8,12 @@ import Quickshell.Io
 ShellRoot {
     id: shell
 
+    readonly property bool onSpitfire: !Quickshell.env("NIRI_SOCKET")
+        && (Quickshell.env("XDG_CURRENT_DESKTOP") ?? "").toLowerCase().split(":").includes("spitfire")
+
     readonly property var screen: Quickshell.screens.find(screen => screen.name === shellSettings.outputName)
         ?? Quickshell.screens[0] ?? null
-    readonly property var activeWindow: niriService.focusedWindow
+    readonly property var activeWindow: compositor.focusedWindow
     readonly property string applicationName: activeWindow
         ? applicationService.forWindow(activeWindow)?.name || activeWindow.app_id || activeWindow.title || ""
         : ""
@@ -89,7 +92,7 @@ ShellRoot {
 
     function overview(): void {
         popup = ""
-        niriService.action("toggle-overview")
+        compositor.action("toggle-overview")
     }
 
     function sessionAction(action): void {
@@ -97,7 +100,7 @@ ShellRoot {
         if (action === "lock") {
             Quickshell.execDetached(["qs", "--no-duplicate", "--path", Quickshell.shellPath("locker.qml")])
         } else if (action === "logout") {
-            niriService.action("quit")
+            compositor.action("quit")
         } else if (["suspend", "reboot", "poweroff"].includes(action)) {
             Quickshell.execDetached(["loginctl", action])
         }
@@ -111,8 +114,12 @@ ShellRoot {
         mix: wallpaperService.state.mix ?? 0.5
         palette: wallpaperService.state.palette ?? null
     }
-    Niri { id: niriService }
-    Applications { id: applicationService; settings: shellSettings; windows: niriService.windows }
+    // The compositor backend: spitfire's when pmMac runs there, Niri's
+    // otherwise. Both have the interface Niri.qml defines.
+    readonly property var compositor: (onSpitfire ? spitfireBackend : niriBackend).createObject(shell)
+    Component { id: niriBackend; Niri {} }
+    Component { id: spitfireBackend; Spitfire {} }
+    Applications { id: applicationService; settings: shellSettings; windows: compositor.windows }
     Controls { id: controlService }
     Assistant { id: assistantService }
     Notifications { id: notificationService }
@@ -123,7 +130,7 @@ ShellRoot {
         active: !!shell.screen
         sourceComponent: Dock {
             screen: shell.screen
-            niri: niriService
+            compositor: shell.compositor
             apps: applicationService
             settings: shellSettings
             theme: shellTheme
@@ -181,7 +188,7 @@ ShellRoot {
     Screenshot {
         id: screenshotService
         screen: shell.screen
-        niri: niriService
+        compositor: shell.compositor
         theme: shellTheme
     }
 
