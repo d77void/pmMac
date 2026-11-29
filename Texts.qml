@@ -150,6 +150,7 @@ QtObject {
         "%1 item(s) copied": "%1 item(s) copiado(s)",
         "%1 item(s) ready to move": "%1 item(s) pronto(s) a mover",
         "%1 items": "%1 itens",
+        "1 item": "1 item",
         "%1 of %2 selected": "%1 de %2 selecionados",
         "%1 to copy": "%1 para copiar",
         "%1 to move": "%1 para mover",

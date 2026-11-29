@@ -244,7 +244,7 @@ Item {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignHCenter
                         visible: look.kind === "folder"
-                        text: Texts.tr("%1 items").arg(folderCount.count)
+                        text: folderCount.count === 1 ? Texts.tr("1 item") : Texts.tr("%1 items").arg(folderCount.count)
                         color: look.theme.muted
                         font.family: look.theme.font
                     }

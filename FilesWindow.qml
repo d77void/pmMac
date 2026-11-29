@@ -406,7 +406,7 @@ FloatingWindow {
                             elide: Text.ElideRight
                             text: window.message || ((window.selectedPaths.length
                                 ? Texts.tr("%1 of %2 selected").arg(window.selectedPaths.length).arg(window.entries.length)
-                                : Texts.tr("%1 items").arg(window.entries.length))
+                                : window.entries.length === 1 ? Texts.tr("1 item") : Texts.tr("%1 items").arg(window.entries.length))
                                 + (window.clipboard.paths.length ? "  ·  " + (window.clipboard.move
                                     ? Texts.tr("%1 to move").arg(window.clipboard.paths.length)
                                     : Texts.tr("%1 to copy").arg(window.clipboard.paths.length)) : ""))
