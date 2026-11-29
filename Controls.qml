@@ -31,6 +31,78 @@ Scope {
         : [PowerProfile.PowerSaver, PowerProfile.Balanced]
     readonly property int powerProfile: PowerProfiles.profile
     property int brightness: -1
+    property bool nightLightAvailable: false
+    property bool nightLightFailed: false
+    property bool nightLightRestarting: false
+    readonly property var nightLightSchedule: {
+        const times = nightLightScheduleFile.text().trim().split(/\s+/)
+        return times.length === 2 && validNightLightSchedule(times[0], times[1])
+            ? times : ["07:00", "19:00"]
+    }
+
+    function validNightLightSchedule(sunrise: string, sunset: string): bool {
+        const time = /^([01][0-9]|2[0-3]):[0-5][0-9]$/
+        return time.test(sunrise) && time.test(sunset) && sunrise < sunset
+    }
+
+    function saveNightLightSchedule(sunrise: string, sunset: string): void {
+        if (!validNightLightSchedule(sunrise, sunset))
+            return
+        if (sunrise === nightLightSchedule[0] && sunset === nightLightSchedule[1])
+            return
+        if (nightLightProcess.running)
+            nightLightRestarting = true
+        nightLightScheduleFile.setText(sunrise + " " + sunset + "\n")
+        nightLightFailed = false
+    }
+    readonly property bool nightLightEnabled: nightLightFile.text().trim() === "1"
+
+    function toggleNightLight(): void {
+        if (nightLightEnabled) {
+            nightLightFile.setText("0\n")
+        } else {
+            nightLightFailed = false
+            nightLightFile.setText("1\n")
+        }
+    }
+
+    FileView {
+        id: nightLightFile
+        path: Quickshell.statePath("night-light")
+        blockLoading: true
+        blockWrites: true
+        printErrors: false
+        onSaveFailed: error => console.warn("Could not save Night Light:", error)
+    }
+
+    FileView {
+        id: nightLightScheduleFile
+        path: Quickshell.statePath("night-light-schedule")
+        blockLoading: true
+        blockWrites: true
+        printErrors: false
+        onSaveFailed: error => console.warn("Could not save Night Light schedule:", error)
+    }
+
+    Process {
+        command: ["sh", "-c", "command -v wlsunset >/dev/null"]
+        running: true
+        onExited: code => { controls.nightLightAvailable = code === 0 }
+    }
+
+    Process {
+        id: nightLightProcess
+        command: ["wlsunset", "-S", controls.nightLightSchedule[0], "-s", controls.nightLightSchedule[1],
+            "-d", "1800", "-t", "4000", "-T", "6500"]
+        running: controls.nightLightAvailable && controls.nightLightEnabled
+            && !controls.nightLightFailed && !controls.nightLightRestarting
+        onExited: {
+            if (controls.nightLightRestarting)
+                controls.nightLightRestarting = false
+            else if (controls.nightLightEnabled)
+                controls.nightLightFailed = true
+        }
+    }
     // The media player Now Playing and the media keys control: the one
     // playing, else the last one that played, else the first one.
     property var lastPlayer: null

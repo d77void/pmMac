@@ -205,16 +205,16 @@ ShellRoot {
                 shell.popup === "wallpaper" ? 706 : shell.popup === "launcher" ? 540 : shell.popup === "emoji" ? 440 : shell.popup === "assistant" ? 560
                 : shell.popup === "notifications" ? 384
                 : shell.popup === "hotCorners" ? 450
-                : shell.popup === "network" || shell.popup === "bluetooth" ? 390 : 326))
+                : ["dashboard", "network", "bluetooth"].includes(shell.popup) ? 390 : 326))
             implicitHeight: {
-                // Control Center grows for the battery tile and Now Playing.
-                const dashboard = 402 + (controlService.hasBattery ? 76 : 0) + (controlService.player ? 112 : 0)
+                // Control Center grows when Now Playing is visible.
+                const dashboard = 494 + (controlService.player ? 112 : 0)
                 const heights = { launcher: 470, dashboard, session: 290, wallpaper: 496, network: 475, bluetooth: 475,
-                                  assistant: 620, notifications: 800, emoji: 520, hotCorners: 300 }
+                                  assistant: 620, notifications: 800, emoji: 520, hotCorners: 300, nightLightSchedule: 210 }
                 return Math.max(1, Math.min(shell.screen?.height - 60 || 200, heights[shell.popup] ?? 200))
             }
             body: {
-                const panels = { launcher, dashboard, session, wallpaper, network, bluetooth, assistant, notifications, emoji, hotCorners }
+                const panels = { launcher, dashboard, session, wallpaper, network, bluetooth, assistant, notifications, emoji, hotCorners, nightLightSchedule }
                 return panels[shell.popup] ?? null
             }
             onDismissed: shell.popup = ""
@@ -229,6 +229,10 @@ ShellRoot {
             ui: shell
             onLaunched: shell.popup = ""
         }
+    }
+    Component {
+        id: nightLightSchedule
+        NightLightSchedulePanel { controls: controlService; ui: shell; theme: shellTheme }
     }
     Component { id: hotCorners; HotCornersPanel { ui: shell; theme: shellTheme } }
     Component { id: network; NetworkPanel { ui: shell; theme: shellTheme } }

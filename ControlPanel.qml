@@ -46,12 +46,18 @@ ColumnLayout {
             onClicked: panel.ui.setPopup("bluetooth")
         }
         StatusTile {
-            Layout.columnSpan: 2
             visible: panel.controls.hasBattery
             caption: Texts.tr("Battery") + " · " + panel.controls.batteryPercent + "%"
             detail: panel.controls.batteryStatus
             note: panel.controls.profileName(panel.controls.powerProfile)
             onClicked: panel.controls.cyclePowerProfile()
+        }
+        StatusTile {
+            Layout.columnSpan: panel.controls.hasBattery ? 1 : 2
+            caption: Texts.tr("Hot Corners")
+            detail: Texts.tr(selected ? "On" : "Off")
+            selected: panel.ui.cornerPreferences.enabled
+            onClicked: panel.ui.saveCornerPreferences(!selected, panel.ui.cornerPreferences.actions)
         }
     }
 
@@ -129,6 +135,31 @@ ColumnLayout {
         }
     }
 
+    RowLayout {
+        Layout.fillWidth: true
+
+        PanelLabel {
+            Layout.fillWidth: true
+            text: Texts.tr("Night Light")
+            color: panel.theme.text
+            font.weight: Font.DemiBold
+        }
+
+        PillButton {
+            text: Texts.tr("Schedule")
+            Accessible.name: Texts.tr("Night Light") + ", " + text
+            onClicked: panel.ui.setPopup("nightLightSchedule")
+        }
+
+        PillButton {
+            enabled: panel.controls.nightLightAvailable
+            text: Texts.tr(!enabled || panel.controls.nightLightFailed ? "Unavailable"
+                : panel.controls.nightLightEnabled ? "On" : "Off")
+            Accessible.name: Texts.tr("Night Light") + ", " + text
+            onClicked: panel.controls.toggleNightLight()
+        }
+    }
+
     Item { Layout.fillHeight: true }
 
     RowLayout {
@@ -152,7 +183,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.minimumWidth: 0
         Layout.preferredWidth: 1 // equal columns
-        implicitHeight: note ? 68 : 52
+        implicitHeight: 68
         radius: 16
         color: selected ? panel.theme.withAlpha(panel.theme.accent, tileMouse.containsMouse ? 0.32 : 0.24)
             : tileMouse.containsMouse ? "#40e2eaff" : panel.theme.raised

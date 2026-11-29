@@ -136,11 +136,21 @@ ColumnLayout {
                 ? panel.theme.accent : "#12ffffff"
         }
 
-        contentItem: RowLayout {
-            spacing: 10
+        contentItem: Item {
+            HotCornersIcon {
+                id: cornersIcon
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                width: 17
+                strokeColor: panel.ui.cornerPreferences.enabled ? panel.theme.accent : panel.theme.muted
+            }
 
             ColumnLayout {
-                Layout.fillWidth: true
+                anchors.left: cornersIcon.right
+                anchors.leftMargin: 10
+                anchors.right: cornersArrow.left
+                anchors.rightMargin: 10
+                anchors.verticalCenter: parent.verticalCenter
                 spacing: 0
 
                 Label {
@@ -160,6 +170,9 @@ ColumnLayout {
             }
 
             Label {
+                id: cornersArrow
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
                 text: "›"
                 color: panel.theme.muted
                 font.pixelSize: 20

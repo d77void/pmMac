@@ -30,7 +30,9 @@ Osd 1.0 Osd.qml
 PopupSurface 1.0 PopupSurface.qml
 Screenshot 1.0 Screenshot.qml
 SessionPanel 1.0 SessionPanel.qml
+HotCornersIcon 1.0 HotCornersIcon.qml
 HotCornersPanel 1.0 HotCornersPanel.qml
+NightLightSchedulePanel 1.0 NightLightSchedulePanel.qml
 Settings 1.0 Settings.qml
 Theme 1.0 Theme.qml
 TopBar 1.0 TopBar.qml
