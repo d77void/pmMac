@@ -252,9 +252,10 @@ Scope {
         implicitHeight: 48
         padding: 0
         Accessible.name: tip
-        ToolTip.visible: hovered
-        ToolTip.delay: 600
-        ToolTip.text: tip
+        WindowToolTip {
+            visible: button.hovered
+            text: button.tip
+        }
         contentItem: ColumnLayout {
             spacing: 2
             Label {

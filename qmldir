@@ -34,5 +34,6 @@ Settings 1.0 Settings.qml
 Theme 1.0 Theme.qml
 TopBar 1.0 TopBar.qml
 Wallpaper 1.0 Wallpaper.qml
+WindowToolTip 1.0 WindowToolTip.qml
 WallpaperPanel 1.0 WallpaperPanel.qml
 singleton Texts 1.0 Texts.qml

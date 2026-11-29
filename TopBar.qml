@@ -641,9 +641,10 @@ PanelWindow {
             }
         }
 
-        ToolTip.visible: trayMouse.containsMouse && !menu.visible && (modelData.tooltipTitle || modelData.title) !== ""
-        ToolTip.delay: 700
-        ToolTip.text: modelData.tooltipTitle || modelData.title
+        WindowToolTip {
+            visible: trayMouse.containsMouse && !menu.visible && text !== ""
+            text: tray.modelData.tooltipTitle || tray.modelData.title
+        }
     }
 
     component BarButton: Button {

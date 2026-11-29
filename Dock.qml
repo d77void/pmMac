@@ -241,9 +241,10 @@ PanelWindow {
                     hoverEnabled: true
                     Accessible.role: Accessible.Button
                     Accessible.name: Texts.tr("Launchpad")
-                    ToolTip.visible: hovered
-                    ToolTip.delay: 700
-                    ToolTip.text: Texts.tr("Launchpad")
+                    WindowToolTip {
+                        visible: launchpadTile.hovered
+                        text: Texts.tr("Launchpad")
+                    }
 
                     background: Rectangle {
                         radius: 18
@@ -365,9 +366,10 @@ PanelWindow {
                         hoverEnabled: true
                         Accessible.role: Accessible.Button
                         Accessible.name: modelData.slice(modelData.lastIndexOf("/") + 1)
-                        ToolTip.visible: hovered && !open
-                        ToolTip.delay: 700
-                        ToolTip.text: Accessible.name
+                        WindowToolTip {
+                            visible: stackTile.hovered && !stackTile.open
+                            text: stackTile.Accessible.name
+                        }
 
                         background: Rectangle {
                             radius: 18
