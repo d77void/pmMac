@@ -10,7 +10,7 @@ PMMAC_COMMAND := $(DESTDIR)$(BINDIR)/pmmac
 PMMAC_DESKTOP_FILE := $(DESTDIR)$(DATA_HOME)/applications/pmmac-files.desktop
 PMMAC_ICON_DIR := $(DESTDIR)$(DATA_HOME)/icons/WhiteSur-pmMac
 SHELL_FILES := $(filter-out Settings.qml,$(wildcard *.qml)) $(wildcard *.js) qmldir matugen.toml \
-	wallpaper.py window-state.py terminal.sh niri-pmmac.kdl colours-pmMac.kdl spitfire-pmmac.lua LICENSE
+	wallpaper.py window-state.py terminal.sh niri-pmmac.kdl colours-pmMac.kdl spitfire-pmmac.lua colours-pmMac.lua LICENSE
 
 WHITESUR_REV := 73d8040da51a9ed74e47c7366e7e9ff437601a5c
 WHITESUR_URL := https://codeload.github.com/vinceliuice/WhiteSur-icon-theme/tar.gz/$(WHITESUR_REV)

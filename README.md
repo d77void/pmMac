@@ -5,7 +5,7 @@
 <h1 align="center">pmMac · Poor Man’s Mac</h1>
 
 <p align="center">
-  A macOS-inspired desktop shell for Niri on Wayland, built with Quickshell.
+  A macOS-inspired desktop shell for Niri or spitfire on Wayland, built with Quickshell.
 </p>
 
 ---
@@ -14,7 +14,7 @@
 
 ### 1. Get the prerequisites
 
-Install **Niri 26.04 or newer**, **Quickshell 0.3.2 or newer** with its Wayland, Networking, and Qt Quick modules, **Python 3**, **`gtk-launch`** from GTK, and **qsd77** for the keyboard shortcuts. Make sure `qsd77` is on your Niri session's `PATH`. [qsd77](https://github.com/dani-77/qsd77)
+Install **Niri 26.04 or newer** or **[spitfire](https://github.com/dani-77/spitfire) 0.9.0 or newer**, **Quickshell 0.3.2 or newer** with its Wayland, Networking, and Qt Quick modules, **Python 3**, **`gtk-launch`** from GTK, and **qsd77** for the keyboard shortcuts. Make sure `qsd77` is on your session's `PATH`. [qsd77](https://github.com/dani-77/qsd77)
 
 To download and install from the checkout, have Git, GNU Make, Bash, curl, tar, coreutils, and `gtk-update-icon-cache` available. Add the services you want to use.
 
@@ -29,6 +29,7 @@ To download and install from the checkout, have Git, GNU Make, Bash, curl, tar, 
 | Media controls | Any player that supports MPRIS, which most do |
 | Power modes and session actions | power-profiles-daemon and either elogind or systemd-logind |
 | Assistant | A local [Ollama](https://ollama.com) service and `curl`. `nvidia-smi`, `rocm-smi`, or `lspci` help suggest a model size. |
+| Screenshots on spitfire | `grim`, `slurp`, and `wl-clipboard` (Niri takes screenshots itself) |
 | Screen locking | Quickshell with PAM support and the `/etc/pam.d/amorphis` policy from [Amorphis](https://github.com/dani-77/amorphis) |
 
 ### 2. Install pmMac and the icons
@@ -66,6 +67,17 @@ niri validate --config "${XDG_CONFIG_HOME:-$HOME/.config}/niri/config.kdl"
 pmmac run --daemonize
 ```
 
+### Or start it in spitfire
+
+Add these lines at the end of `~/.config/spitfire/config.lua`. The first starts pmMac and adds its keyboard shortcuts, the same ones as on Niri, and turns spitfire's built-in bar off; the second gives app windows pmMac's look and the blur behind pmMac's panels.
+
+```lua
+dofile("/usr/share/quickshell/pmmac/spitfire-pmmac.lua")
+dofile("/usr/share/quickshell/pmmac/colours-pmMac.lua")
+```
+
+Run `spitfirectl reload` for the look, and `pmmac run --daemonize` to start pmMac now. pmMac uses spitfire whenever the session's `XDG_CURRENT_DESKTOP` names spitfire, and Niri otherwise. Hiding an app from the Dock minimizes its windows, and the overview is spitfire's own.
+
 ## Use pmMac
 
 - **Dock**. Click an app to launch or focus it. Click it again while focused to hide its windows, then click once more to bring them back. Right-click to pick a window or pin or unpin the app.
@@ -80,14 +92,14 @@ pmmac run --daemonize
 - **Clock**. Right-click the date or time in the top bar to switch between 24-hour and 12-hour formats. pmMac remembers your choice.
 - **Assistant**. Click the colored orb at the right end of the top bar to chat with a model running on your computer through Ollama. Pick or download a model from the list at the top. If none is installed, pmMac downloads `qwen2.5:0.5b`. Press Escape to stop a reply. Closing the panel clears the conversation and unloads the model.
 - **Hot Corners**. They are off by default. Click the date and time, then choose **Hot Corners** below **Do Not Disturb** to assign actions and enable them. Your choices are saved per user, and the bar shows a shortcut while Hot Corners are enabled. Niri has its own hot corner at the top left, which opens the overview; to give that corner another action, turn Niri's off with `gestures { hot-corners { off } }` in a file Niri reads after any that turn it on.
-- **Screenshots**. Press Mod + Shift + 3 for the whole screen or Mod + Shift + 4 to select an area. Mod + Shift + 5 opens a toolbar to capture the screen, the active window, or a selection, with an optional 5 or 10 second timer and the pointer shown or hidden. Each screenshot is copied to the clipboard and saved by Niri (in `~/Pictures/Screenshots` unless you set `screenshot-path`), and a thumbnail appears in the bottom-right corner for a few seconds; click it to open the picture.
+- **Screenshots**. Press Mod + Shift + 3 for the whole screen or Mod + Shift + 4 to select an area. Mod + Shift + 5 opens a toolbar to capture the screen, the active window, or a selection, with an optional 5 or 10 second timer and the pointer shown or hidden. Each screenshot is copied to the clipboard and saved in `~/Pictures/Screenshots` (on Niri, wherever `screenshot-path` says if you set it), and a thumbnail appears in the bottom-right corner for a few seconds; click it to open the picture.
 - **Session**. Click the pmMac icon at the left of the top bar for screen lock, suspend, and other session actions.
 
 The interface supports English and European Portuguese. The date follows your session locale.
 
 ## Keyboard shortcuts
 
-`Mod` means the key configured as the Niri modifier, usually Super.
+`Mod` means the key configured as the compositor's modifier, usually Super.
 
 | Shortcut | Action |
 | --- | --- |
@@ -99,8 +111,8 @@ The interface supports English and European Portuguese. The date follows your se
 | Mod + Ctrl + W | Open the wallpaper picker |
 | Mod + Ctrl + S | Open the session menu |
 | Mod + Ctrl + A | Open the assistant |
-| Mod + Ctrl + O | Open Niri's overview |
-| Mod + Tab, Mod + ` | Switch windows, or windows of the same app (Niri's switcher) |
+| Mod + Ctrl + O | Open the compositor's overview |
+| Mod + Tab, Mod + ` | Switch windows, or windows of the same app (Niri's switcher, Niri only) |
 | Mod + Shift + 3 / 4 / 5 | Screenshot the screen, a selection, or open the screenshot toolbar |
 | Mod + Alt + L | Lock the screen |
 | Volume and brightness keys | Adjust the level and show its percentage |

@@ -61,14 +61,14 @@ qsd77 ipc call launcher open -c pmmac
 qsd77 ipc call osd volumeUp -c pmmac
 ```
 
-The `launcher`, `launchpad`, `dashboard`, `session`, `wallpaper`, `assistant`, `notifications`, and `emoji` IPC targets each expose `toggle`, `open`, and `close`. `notifications` also has `clear` and `doNotDisturbToggle`, the `media` target has `playPause`, `next`, and `previous`, and the `screenshot` target has `toolbar`, `screen`, `window`, and `selection`. Use `overview toggle` for the Niri overview and `lockscreen lock` for screen locking. Run the following to inspect the available methods and logs on a system-wide installation.
+The `launcher`, `launchpad`, `dashboard`, `session`, `wallpaper`, `assistant`, `notifications`, and `emoji` IPC targets each expose `toggle`, `open`, and `close`. `notifications` also has `clear` and `doNotDisturbToggle`, the `media` target has `playPause`, `next`, and `previous`, and the `screenshot` target has `toolbar`, `screen`, `window`, and `selection`. Use `overview toggle` for the compositor's overview and `lockscreen lock` for screen locking. Run the following to inspect the available methods and logs on a system-wide installation.
 
 ```sh
 XDG_CONFIG_DIRS="/usr/share:${XDG_CONFIG_DIRS:-/etc/xdg}" qs ipc -c pmmac show
 XDG_CONFIG_DIRS="/usr/share:${XDG_CONFIG_DIRS:-/etc/xdg}" qs log -c pmmac
 ```
 
-The command interface gives other compositors a place to attach shortcuts. The current dock window tracking, overview, and compositor logout use Niri IPC. A port needs implementations for those actions and suitable equivalents for Wayland panel and session-lock surfaces where applicable.
+The command interface gives other compositors a place to attach shortcuts. Window tracking, the overview, logout, and screenshots go through a compositor backend chosen at startup: [Spitfire.qml](../Spitfire.qml) when `XDG_CURRENT_DESKTOP` names spitfire and `NIRI_SOCKET` is unset, [Niri.qml](../Niri.qml) otherwise. Both expose the same properties and functions, so a port to another compositor adds a backend with that interface and a line in `shell.qml` to pick it. On spitfire, [spitfire-pmmac.lua](../spitfire-pmmac.lua) plays the part of `niri-pmmac.kdl`, and [colours-pmMac.lua](../colours-pmMac.lua) that of `colours-pmMac.kdl`.
 
 ## Develop on Niri
 
@@ -90,7 +90,7 @@ niri msg --json event-stream
 | Area | Source |
 | --- | --- |
 | Shell entry point, panel lifetime, and IPC | [shell.qml](../shell.qml), [TopBar.qml](../TopBar.qml), [PopupSurface.qml](../PopupSurface.qml) |
-| Window and workspace state, and dock behavior | [Niri.qml](../Niri.qml), [window-state.py](../window-state.py), [Dock.qml](../Dock.qml) |
+| Window and workspace state, and dock behavior | [Niri.qml](../Niri.qml), [window-state.py](../window-state.py), [Spitfire.qml](../Spitfire.qml), [Dock.qml](../Dock.qml) |
 | Desktop entries, matching, pins, and launch | [Applications.qml](../Applications.qml), [terminal.sh](../terminal.sh) |
 | Notifications | [Notifications.qml](../Notifications.qml), [NotificationBanners.qml](../NotificationBanners.qml), [NotificationPanel.qml](../NotificationPanel.qml), [NotificationCard.qml](../NotificationCard.qml) |
 | Ollama assistant | [Assistant.qml](../Assistant.qml), [AssistantPanel.qml](../AssistantPanel.qml) |
@@ -99,7 +99,7 @@ niri msg --json event-stream
 | pmMac Files | [files.qml](../files.qml), [FilesWindow.qml](../FilesWindow.qml), [FilesSidebar.qml](../FilesSidebar.qml), [FilesToolbar.qml](../FilesToolbar.qml), [FilesView.qml](../FilesView.qml), [FilesOps.qml](../FilesOps.qml) |
 | Wayland session lock and PAM | [locker.qml](../locker.qml), [LockSurface.qml](../LockSurface.qml) |
 
-The dock listens to Niri's event stream. When you hide an app, pmMac moves its windows to **pmMac Hidden**. The helper records their origin for the current Niri session, and restores them to their original workspaces when those still exist. The locker runs as a separate Quickshell instance and uses the Amorphis PAM policy.
+On Niri, the dock listens to Niri's event stream. When you hide an app, pmMac moves its windows to **pmMac Hidden**. The helper records their origin for the current Niri session, and restores them to their original workspaces when those still exist. On spitfire, the dock lists windows through wlr-foreign-toplevel-management, and hiding an app minimizes its windows; spitfire puts them back on their own workspaces. Screenshots on spitfire use `grim`, `slurp`, and `wl-copy`. The locker runs as a separate Quickshell instance and uses the Amorphis PAM policy.
 
 ## pmMac Files (preview)
 
