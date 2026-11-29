@@ -10,6 +10,7 @@ ColumnLayout {
 
     required property var service
     required property var theme
+    required property var ui
     property real now: Date.now()
 
     spacing: 10
@@ -114,6 +115,54 @@ ColumnLayout {
                     color: "#ffffff"
                     Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                 }
+            }
+        }
+    }
+
+    Button {
+        id: cornersButton
+        Layout.fillWidth: true
+        implicitHeight: 46
+        leftPadding: 12
+        rightPadding: 12
+        text: Texts.tr("Hot Corners")
+        onClicked: panel.ui.setPopup("hotCorners")
+
+        background: Rectangle {
+            radius: 14
+            color: panel.ui.cornerPreferences.enabled
+                ? panel.theme.withAlpha(panel.theme.accent, 0.22) : panel.theme.raised
+            border.color: cornersButton.hovered || cornersButton.activeFocus
+                ? panel.theme.accent : "#12ffffff"
+        }
+
+        contentItem: RowLayout {
+            spacing: 10
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 0
+
+                Label {
+                    text: cornersButton.text
+                    color: panel.theme.text
+                    font.family: panel.theme.font
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
+                }
+
+                Label {
+                    text: Texts.tr(panel.ui.cornerPreferences.enabled ? "On" : "Off")
+                    color: panel.theme.muted
+                    font.family: panel.theme.font
+                    font.pixelSize: 11
+                }
+            }
+
+            Label {
+                text: "›"
+                color: panel.theme.muted
+                font.pixelSize: 20
             }
         }
     }

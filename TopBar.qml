@@ -139,10 +139,38 @@ PanelWindow {
                 TrayButton {}
             }
 
-            NetworkIcon {
+            Item {
                 visible: bar.controls.networkKind !== ""
+                implicitWidth: networkContents.implicitWidth
+                Layout.fillHeight: true
                 Layout.leftMargin: 4
                 Layout.rightMargin: 2
+
+                RowLayout {
+                    id: networkContents
+                    anchors.fill: parent
+                    spacing: 4
+
+                    NetworkIcon {}
+
+                    Label {
+                        text: bar.controls.networkKind === "wifi"
+                            ? (bar.controls.wifiNetwork?.name || Texts.tr("Connected"))
+                            : Texts.tr(bar.controls.networkKind === "wired" ? "Connected" : "Disconnected")
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                        Layout.maximumWidth: 144
+                        color: bar.theme.text
+                        font.family: bar.theme.font
+                        font.pixelSize: 12
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.LeftButton
+                    onClicked: bar.ui.togglePopup("network")
+                }
             }
             VolumeStatus {
                 visible: !!bar.controls.audio
@@ -260,6 +288,57 @@ PanelWindow {
                 }
             }
 
+            Item {
+                visible: bar.ui.cornerPreferences.enabled
+                implicitWidth: 28
+                Layout.fillHeight: true
+                Accessible.role: Accessible.Button
+                Accessible.name: Texts.tr("Hot Corners")
+                Accessible.onPressAction: bar.ui.togglePopup("hotCorners")
+
+                Shape {
+                    anchors.centerIn: parent
+                    width: 16
+                    height: 20
+                    preferredRendererType: Shape.CurveRenderer
+
+                    ShapePath {
+                        strokeColor: bar.theme.accent
+                        strokeWidth: 1.8
+                        fillColor: "transparent"
+                        capStyle: ShapePath.RoundCap
+                        joinStyle: ShapePath.RoundJoin
+                        startX: 2
+                        startY: 8
+                        PathLine { x: 2; y: 6.5 }
+                        PathQuad { x: 4; y: 4.5; controlX: 2; controlY: 4.5 }
+                        PathLine { x: 6; y: 4.5 }
+
+                        PathMove { x: 10; y: 4.5 }
+                        PathLine { x: 12; y: 4.5 }
+                        PathQuad { x: 14; y: 6.5; controlX: 14; controlY: 4.5 }
+                        PathLine { x: 14; y: 8 }
+
+                        PathMove { x: 2; y: 12 }
+                        PathLine { x: 2; y: 13.5 }
+                        PathQuad { x: 4; y: 15.5; controlX: 2; controlY: 15.5 }
+                        PathLine { x: 6; y: 15.5 }
+
+                        PathMove { x: 10; y: 15.5 }
+                        PathLine { x: 12; y: 15.5 }
+                        PathQuad { x: 14; y: 13.5; controlX: 14; controlY: 15.5 }
+                        PathLine { x: 14; y: 12 }
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.LeftButton
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: bar.ui.togglePopup("hotCorners")
+                }
+            }
+
             // Right-most, where macOS places Siri.
             BarButton {
                 id: assistantButton
@@ -281,7 +360,6 @@ PanelWindow {
         }
     }
 
-    // Status only: network settings open from the Control Center.
     component NetworkIcon: Item {
         id: network
         readonly property string kind: bar.controls.networkKind
@@ -493,9 +571,13 @@ PanelWindow {
         }
     }
 
-    // Status only: volume is changed from the Control Center or the keys.
     component VolumeStatus: RowLayout {
         id: volume
+
+        TapHandler {
+            acceptedButtons: Qt.LeftButton
+            onTapped: bar.controls.mute()
+        }
         readonly property bool muted: bar.controls.audio?.muted ?? false
         readonly property int percent: Math.round((bar.controls.audio?.volume ?? 0) * 100)
         // Sound waves shown for the level, from the inner wave out.

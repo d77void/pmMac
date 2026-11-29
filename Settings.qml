@@ -16,7 +16,7 @@ QtObject {
     property list<string> dockStacks: ["DOWNLOAD"]
     // Hot Corners: "overview", "launchpad", "launcher", "dashboard",
     // "notifications", "assistant", "wallpaper", "lock", or "" for nothing.
-    property var hotCorners: ({ topLeft: "", topRight: "", bottomLeft: "", bottomRight: "" })
+    property var hotCorners: ({ topLeft: "launchpad", topRight: "", bottomLeft: "overview", bottomRight: "" })
     property bool backgroundBlur: true
     property real surfaceOpacity: 0.73
 }

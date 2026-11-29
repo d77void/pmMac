@@ -16,6 +16,29 @@ ShellRoot {
         : ""
     property string popup: ""
     property bool launchpadOpen: false
+    readonly property var cornerPreferences: {
+        const defaults = shellSettings.hotCorners ?? {}
+        const contents = cornerPreferencesFile.text()
+        try {
+            const saved = JSON.parse(contents)
+            return { enabled: saved.enabled === true, actions: Object.assign({}, defaults, saved.actions) }
+        } catch (error) {
+            return { enabled: false, actions: defaults }
+        }
+    }
+
+    function saveCornerPreferences(enabled: bool, actions: var): void {
+        cornerPreferencesFile.setText(JSON.stringify({ enabled, actions }, null, 2) + "\n")
+    }
+
+    FileView {
+        id: cornerPreferencesFile
+        path: Quickshell.statePath("hot-corners.json")
+        blockLoading: true
+        blockWrites: true
+        printErrors: false
+        onSaveFailed: error => console.warn("Could not save Hot Corners:", error)
+    }
 
     function toggleLaunchpad(): void {
         setLaunchpad(!launchpadOpen)
@@ -128,10 +151,10 @@ ShellRoot {
         }
     }
 
-    // Settings.qml files from before Hot Corners existed have no hotCorners.
     HotCorners {
         screen: shell.screen
-        actions: shellSettings.hotCorners ?? ({})
+        actions: shell.screen && shell.cornerPreferences.enabled && shell.popup !== "hotCorners"
+            ? shell.cornerPreferences.actions : ({})
         onTriggered: action => shell.cornerAction(action)
     }
 
@@ -176,21 +199,22 @@ ShellRoot {
         sourceComponent: PopupSurface {
             screen: shell.screen
             theme: shellTheme
-            corner: shell.popup !== "launcher" && shell.popup !== "wallpaper" && shell.popup !== "emoji"
+            corner: shell.popup !== "launcher" && shell.popup !== "wallpaper" && shell.popup !== "emoji" && shell.popup !== "hotCorners"
             onLeft: shell.popup === "session"
             implicitWidth: Math.max(1, Math.min(shell.screen?.width - 28 || 260,
                 shell.popup === "wallpaper" ? 706 : shell.popup === "launcher" ? 540 : shell.popup === "emoji" ? 440 : shell.popup === "assistant" ? 560
                 : shell.popup === "notifications" ? 384
+                : shell.popup === "hotCorners" ? 450
                 : shell.popup === "network" || shell.popup === "bluetooth" ? 390 : 326))
             implicitHeight: {
                 // Control Center grows for the battery tile and Now Playing.
                 const dashboard = 402 + (controlService.hasBattery ? 76 : 0) + (controlService.player ? 112 : 0)
                 const heights = { launcher: 470, dashboard, session: 290, wallpaper: 496, network: 475, bluetooth: 475,
-                                  assistant: 620, notifications: 800, emoji: 520 }
+                                  assistant: 620, notifications: 800, emoji: 520, hotCorners: 300 }
                 return Math.max(1, Math.min(shell.screen?.height - 60 || 200, heights[shell.popup] ?? 200))
             }
             body: {
-                const panels = { launcher, dashboard, session, wallpaper, network, bluetooth, assistant, notifications, emoji }
+                const panels = { launcher, dashboard, session, wallpaper, network, bluetooth, assistant, notifications, emoji, hotCorners }
                 return panels[shell.popup] ?? null
             }
             onDismissed: shell.popup = ""
@@ -206,12 +230,13 @@ ShellRoot {
             onLaunched: shell.popup = ""
         }
     }
+    Component { id: hotCorners; HotCornersPanel { ui: shell; theme: shellTheme } }
     Component { id: network; NetworkPanel { ui: shell; theme: shellTheme } }
     Component { id: bluetooth; BluetoothPanel { ui: shell; theme: shellTheme } }
     Component { id: emoji; EmojiPanel { theme: shellTheme; onPicked: shell.popup = "" } }
     Component { id: assistant; AssistantPanel { assistant: assistantService; theme: shellTheme } }
     Component { id: dashboard; ControlPanel { controls: controlService; notifications: notificationService; ui: shell; theme: shellTheme } }
-    Component { id: notifications; NotificationPanel { service: notificationService; theme: shellTheme } }
+    Component { id: notifications; NotificationPanel { service: notificationService; theme: shellTheme; ui: shell } }
     Component { id: session; SessionPanel { ui: shell; theme: shellTheme } }
     Component {
         id: wallpaper
@@ -286,6 +311,11 @@ ShellRoot {
         function open(): void { shell.setPopup("assistant") }
         function close(): void { if (shell.popup === "assistant") shell.setPopup("") }
     }
+    IpcHandler {
+        target: "hot-corners"
+        function toggle(): void { shell.togglePopup("hotCorners") }
+    }
+
     IpcHandler {
         target: "overview"
         function toggle(): void { shell.overview() }

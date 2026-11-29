@@ -26,7 +26,7 @@ Edit `Settings.qml` in the installed configuration directory. Reinstalling prese
 | `dockHeight` and `dockHoverScale` | Adjust the dock height and icon magnification. |
 | `dockStacks` | Folders shown as stacks at the end of the dock, as XDG names such as `"DOWNLOAD"` or `"DOCUMENTS"`, or as paths. The default is Downloads; `[]` shows none. |
 | `showLaunchpadInDock` | Shows or hides the Launchpad button at the start of the dock. |
-| `hotCorners` | The action for each screen corner when the pointer rests there: `overview`, `launchpad`, `launcher`, `dashboard`, `notifications`, `assistant`, `wallpaper`, `lock`, or `""` for none. All corners are off by default. |
+| `hotCorners` | The action for each screen corner when the pointer rests there: `overview`, `launchpad`, `launcher`, `dashboard`, `notifications`, `assistant`, `wallpaper`, `lock`, or `""` for none. These are the initial selections. Hot Corners are disabled by default and can be enabled or configured per user from the date and time menu. |
 | `autoHideDock` | Lets the dock recede and reappear when the pointer reaches the center of the bottom edge. |
 | `backgroundBlur` and `surfaceOpacity` | Toggle the compositor blur request and adjust panel transparency. |
 | `wallpaperDirectory` | Changes the starting directory in the wallpaper picker. The default can also be set through `PMMAC_WALLPAPER_DIR`. |
