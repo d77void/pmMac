@@ -23,7 +23,7 @@ To download and install from the checkout, have Git, GNU Make, Bash, curl, tar, 
 | Wallpapers and matching colors | `awww`, `awww-daemon`, and Matugen 4 |
 | Network panel | NetworkManager. Add `nm-connection-editor` for advanced connection settings. |
 | Volume, brightness, and battery | PipeWire, `brightnessctl`, and UPower |
-| Night Light | `wlsunset` (optional). Set the hours in **Control Center → Night Light → Schedule**. |
+| Night Light | `wlsunset` (optional). Set the hours in **Control Center → Night Light → Schedule**. On spitfire, it needs spitfire 0.9.3 or newer. |
 | Notifications | Nothing extra. Stop any other notification daemon, such as mako, dunst, or swaync, since only one can run. |
 | Bluetooth | BlueZ (`bluetoothd` and `bluetoothctl`, which pmMac runs as the pairing agent while the Bluetooth panel is open). Devices that ask for a PIN or a code to confirm need another agent, such as Blueman. |
 | Media controls | Any player that supports MPRIS, which most do |
