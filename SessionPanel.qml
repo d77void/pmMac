@@ -1,6 +1,9 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Effects
 import QtQuick.Layouts
+import Quickshell
+import Quickshell.Widgets
 
 ColumnLayout {
     id: panel
@@ -18,11 +21,11 @@ ColumnLayout {
 
     Repeater {
         model: [
-            { action: "lock", name: Texts.tr("Lock screen") },
-            { action: "suspend", name: Texts.tr("Suspend") },
-            { action: "logout", name: Texts.tr("Log out") },
-            { action: "reboot", name: Texts.tr("Restart") },
-            { action: "poweroff", name: Texts.tr("Shut down") }
+            { action: "lock", name: Texts.tr("Lock screen"), icon: "system-lock-screen" },
+            { action: "suspend", name: Texts.tr("Suspend"), icon: "system-suspend" },
+            { action: "logout", name: Texts.tr("Log out"), icon: "system-log-out" },
+            { action: "reboot", name: Texts.tr("Restart"), icon: "system-reboot" },
+            { action: "poweroff", name: Texts.tr("Shut down"), icon: "system-shutdown" }
         ]
 
         delegate: ItemDelegate {
@@ -44,11 +47,26 @@ ColumnLayout {
                 color: row.hovered || row.activeFocus || panel?.confirmAction === row.modelData.action
                     ? (panel?.theme.raised ?? "transparent") : "transparent"
             }
-            contentItem: Label {
-                text: row.text
-                color: panel.theme.text
-                font.family: panel.theme.font
-                verticalAlignment: Text.AlignVCenter
+            contentItem: RowLayout {
+                spacing: 9
+
+                IconImage {
+                    implicitSize: 18
+                    source: Quickshell.iconPath(row.modelData.icon + "-symbolic", row.modelData.icon)
+                    layer.enabled: true
+                    layer.effect: MultiEffect {
+                        brightness: 1
+                        colorization: 1
+                        colorizationColor: panel.theme.text
+                    }
+                }
+
+                Label {
+                    Layout.fillWidth: true
+                    text: row.text
+                    color: panel.theme.text
+                    font.family: panel.theme.font
+                }
             }
         }
     }

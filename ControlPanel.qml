@@ -140,9 +140,13 @@ ColumnLayout {
 
         PanelLabel {
             Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.minimumHeight: implicitHeight
             text: Texts.tr("Night Light")
             color: panel.theme.text
             font.weight: Font.DemiBold
+            verticalAlignment: Text.AlignVCenter
+            wrapMode: Text.WordWrap
         }
 
         PillButton {

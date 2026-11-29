@@ -6,6 +6,7 @@ PanelWindow {
     id: popup
     required property var theme
     required property Component body
+    readonly property int bodyImplicitHeight: Math.ceil((bodyLoader.item?.implicitHeight ?? 0) + 2 * focusScope.anchors.margins)
     property bool corner: false
     property bool onLeft: false
     signal dismissed()
@@ -39,6 +40,7 @@ PanelWindow {
             anchors.margins: 17
             focus: true
             Loader {
+                id: bodyLoader
                 anchors.fill: parent
                 sourceComponent: popup.body
                 onLoaded: {

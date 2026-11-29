@@ -297,7 +297,10 @@ PanelWindow {
                 Accessible.onPressAction: bar.ui.togglePopup("hotCorners")
 
                 HotCornersIcon {
-                    anchors.centerIn: parent
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    // Center the painted shape within the visible bar.
+                    y: statusIsland.height / 2 - statusItems.y - parent.y
+                        - boundingRect.y - boundingRect.height / 2
                     strokeColor: bar.theme.accent
                 }
 

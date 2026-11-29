@@ -197,6 +197,7 @@ ShellRoot {
     Loader {
         active: !!shell.screen && shell.popup !== ""
         sourceComponent: PopupSurface {
+            id: popupSurface
             screen: shell.screen
             theme: shellTheme
             corner: shell.popup !== "launcher" && shell.popup !== "wallpaper" && shell.popup !== "emoji" && shell.popup !== "hotCorners"
@@ -211,7 +212,10 @@ ShellRoot {
                 const dashboard = 494 + (controlService.player ? 112 : 0)
                 const heights = { launcher: 470, dashboard, session: 290, wallpaper: 496, network: 475, bluetooth: 475,
                                   assistant: 620, notifications: 800, emoji: 520, hotCorners: 300, nightLightSchedule: 210 }
-                return Math.max(1, Math.min(shell.screen?.height - 60 || 200, heights[shell.popup] ?? 200))
+                const defaultHeight = heights[shell.popup] ?? 200
+                const preferredHeight = shell.popup === "dashboard" || shell.popup === "nightLightSchedule"
+                    ? Math.max(defaultHeight, popupSurface.bodyImplicitHeight) : defaultHeight
+                return Math.max(1, Math.min(shell.screen?.height - 60 || 200, preferredHeight))
             }
             body: {
                 const panels = { launcher, dashboard, session, wallpaper, network, bluetooth, assistant, notifications, emoji, hotCorners, nightLightSchedule }
