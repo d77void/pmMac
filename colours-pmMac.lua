@@ -35,3 +35,11 @@ spitfire.shadow = {
 
 -- The frosted glass behind pmMac's bar, dock and panels.
 spitfire.blur = { radius = 30 }
+
+-- Terminals set to be translucent show what's behind them, as on Niri:
+-- spitfire paints an opaque fill behind other windows (needs spitfire
+-- 0.9.1 or newer; older versions ignore this).
+for _, app_id in ipairs({ "Alacritty", "kitty", "foot", "com.mitchellh.ghostty",
+    "org.wezfurlong.wezterm" }) do
+  spitfire.rule({ app_id = app_id, backdrop = false })
+end
