@@ -8,34 +8,13 @@ O que ainda falta fazer no pmMac. Tudo o que está no `main` passou nas verifica
   - O clique direito (menu da app) já funciona: faltava o `//@ pragma UseQApplication` no `shell.qml`.
   - O Steam usa o protocolo Ayatana e não tem ação "abrir", só o menu. Uma tentativa (focar a janela pelo Niri, ou abrir o menu ao fim de 0,7 s quando não aparece janela) não abriu nada no ecrã e ficou por perceber porquê. O ramo `tray-fix` foi apagado; o commit continua recuperável com `git show dd2c0ed` enquanto o Git não o limpar.
   - Alternativa simples: o clique esquerdo abre sempre o menu quando a app não tem janela.
+  - **Voltar a testar**: a dica da bandeja ficava por cima do ícone e engolia o clique (corrigido a 29/11). Pode ter sido essa a causa do "não abre nada".
 
-## 2. Testar no ecrã
+## 2. Testado no ecrã (2026-11-28 e 29)
 
-Reinicia o pmMac depois de `git pull` (ou `make install`). Ver erros com `qs log -c pmmac`.
+Tudo o que estava na lista foi testado no ecrã e funciona: Dock e Stacks, barra, Launchpad, notificações (avisos, ações, Central, calendário, Não incomodar), relógio, Centro de Controlo, Bluetooth, Pesquisa, Emojis, Capturas (ecrã, janela, seleção, barra, temporizador, miniatura), pré-visualização rápida no Files (imagem, texto, PDF, vídeo, pasta), Assistente, `colours-pmMac.kdl` e Cantos ativos.
 
-- [ ] **Dock**: altura de 64 px e Launchpad no início.
-- [x] **Stacks** (Transferências no fim da Dock): mostram os ficheiros da pasta e abrem por cima da Dock.
-- [ ] **Barra**: rede, volume com %, ícones da bandeja, ☾ do Não incomodar, ponto de notificações por ler, orbe do assistente.
-- [ ] **Launchpad** (Mod+Ctrl+G): páginas, pesquisa, setas, Esc, clique direito para fixar na Dock. Já abre em ~0,25 s (antes ~2 s) e abre apps D-Bus como o Geary e o Telegram, também depois de um login novo.
-- [ ] **Notificações**:
-  ```sh
-  notify-send "Olá" "Teste"
-  notify-send -A ok=Abrir "Com ação" "Clica no botão"
-  notify-send -u critical "Urgente" "Fica até fechar"
-  ```
-  Verifica os avisos, a Central (clique no relógio ou Mod+Ctrl+N), o calendário e o Não incomodar. Desliga antes o mako, dunst ou swaync.
-- [ ] **Relógio**: clique abre a Central; clique direito alterna 12/24 h.
-- [x] **Centro de Controlo**: A tocar agora com música a tocar e teclas multimédia.
-- [x] **Bluetooth**: emparelhar, ligar, desligar e esquecer dispositivos (rato, comando) a partir do painel.
-- [ ] **Pesquisa** (Mod+Ctrl+Space): contas (`2*17+3`, `15% * 80`), ficheiros, ações. Enter numa conta copia o resultado.
-- [ ] **Emojis** (Mod+Ctrl+E): pesquisa em português, categorias e recentes. Instala o `wtype` para escrever o emoji diretamente na app.
-- [ ] **Capturas**: Mod+Shift+3, Mod+Shift+4, Mod+Shift+5 (barra e temporizador), miniatura no canto.
-- [ ] **Files**: Espaço para a pré-visualização rápida (imagem, texto, PDF, vídeo, pasta). Precisa do `pdftoppm` e do QtMultimedia.
-- [ ] **Assistente** (orbe ou Mod+Ctrl+A) com o Ollama a correr.
-- [x] **`colours-pmMac.kdl`**: cantos, sombras, borda e o alternador Mod+Tab com o estilo do pmMac.
-- [ ] **Cantos ativos**: vêm desligados. Para testar, põe `topLeft: "overview"` no `Settings.qml`.
-
-## 3. Corrigido no ecrã (2026-11-28)
+## 3. Corrigido no ecrã (2026-11-28 e 29)
 
 - Menus da bandeja (clique direito) não abriam: faltava `//@ pragma UseQApplication` no `shell.qml`. **Reinicia o pmMac** para ter efeito.
 - Interruptor do Bluetooth saía pela borda do painel.
@@ -44,6 +23,10 @@ Reinicia o pmMac depois de `git pull` (ou `make install`). Ver erros com `qs log
 - Apps com `DBusActivatable=true` (Geary, Telegram) não abriam a partir do pmMac: o `niri-pmmac.kdl` passa o ambiente do ecrã ao D-Bus no arranque (`dbus-update-activation-environment`).
 - Bluetooth: o emparelhamento falhava (adaptador não emparelhável e sem agente; o pmMac corre agora o `bluetoothctl` como agente com o painel aberto), esquecer falhava com o adaptador preso em "ligado" mas desligado, e os interruptores do Bluetooth e do Wi-Fi deixavam de seguir o estado real depois de um clique.
 - Launchpad demorava ~2 s a abrir: ícones passaram a carregar em segundo plano e a grelha só é montada quando o tamanho é conhecido.
+- Launchpad: o PageDown voltava atrás com o ponteiro em cima da grelha, e a roda do rato não mudava de página.
+- Dicas (tooltips) na Dock, na barra de cima e na barra das Capturas ficavam por cima do ponteiro e engoliam o clique seguinte. Passaram a ser janelas próprias (`WindowToolTip.qml`).
+- Calendário: noutros meses, o título mostrava o dia e o dia da semana de hoje.
+- Files: "1 itens" passou a "1 item".
 
 ## 4. Próximas funcionalidades
 
