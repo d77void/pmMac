@@ -92,7 +92,8 @@ Scope {
             console.warn("spitfire: unsupported action", name)
     }
 
-    // Saves to ~/Pictures/Screenshots, Niri's default, copies the
+    // Saves to Screenshots in the user's pictures folder (xdg-user-dir, so
+    // ~/Imagens on a Portuguese system), copies the
     // picture to the clipboard, and prints its path. A cancelled selection
     // prints nothing.
     function screenshot(kind, pointer): void {
@@ -100,7 +101,10 @@ Scope {
             return
         shot.exec(["sh", "-c", `
             set -eu
-            dir="$HOME/Pictures/Screenshots"
+            pictures=$(xdg-user-dir PICTURES 2>/dev/null) || pictures=
+            # xdg-user-dir answers $HOME when the folder isn't set.
+            [ -n "$pictures" ] && [ "$pictures" != "$HOME" ] || pictures="$HOME/Pictures"
+            dir="$pictures/Screenshots"
             mkdir -p "$dir"
             path="$dir/Screenshot from $(date '+%Y-%m-%d %H-%M-%S').png"
             cursor=; [ "$2" = true ] && cursor=-c
