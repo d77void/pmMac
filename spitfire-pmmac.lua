@@ -24,26 +24,28 @@ end
 
 -- spitfire uses the first matching binding, so drop any earlier one for
 -- the same keys: like the Niri include, pmMac's shortcuts win.
-local function bind(mods, key, fn)
+local function bind(mods, key, fn, title)
   spitfire.unbind(mods, key)
-  spitfire.bind(mods, key, fn)
+  -- The title lists the binding in spitfire's hotkey overlay (0.10+);
+  -- older spitfire versions ignore it.
+  spitfire.bind(mods, key, fn, title)
 end
 
-bind("Mod4+Ctrl", "space", pmmac("launcher"))
-bind("Mod4+Ctrl", "g", pmmac("ipc call launchpad toggle"))
+bind("Mod4+Ctrl", "space", pmmac("launcher"), "pmMac search")
+bind("Mod4+Ctrl", "g", pmmac("ipc call launchpad toggle"), "Launchpad")
 bind("", "XF86LaunchA", pmmac("ipc call launchpad toggle"))
-bind("Mod4+Ctrl", "n", pmmac("ipc call notifications toggle"))
+bind("Mod4+Ctrl", "n", pmmac("ipc call notifications toggle"), "Notification Center")
 -- macOS screenshot keys: whole screen, a selection, and the toolbar.
-bind("Mod4+Shift", "3", pmmac("ipc call screenshot screen"))
-bind("Mod4+Shift", "4", pmmac("ipc call screenshot selection"))
-bind("Mod4+Shift", "5", pmmac("ipc call screenshot toolbar"))
-bind("Mod4+Ctrl", "e", pmmac("ipc call emoji toggle"))
-bind("Mod4+Ctrl+Shift", "c", pmmac("dashboard"))
-bind("Mod4+Ctrl", "w", pmmac("wallpaper"))
-bind("Mod4+Ctrl", "s", pmmac("session"))
-bind("Mod4+Alt", "l", pmmac("locker"))
-bind("Mod4+Ctrl", "a", pmmac("ipc call assistant toggle"))
-bind("Mod4+Ctrl", "o", pmmac("ipc call overview toggle"))
+bind("Mod4+Shift", "3", pmmac("ipc call screenshot screen"), "Screenshot the screen")
+bind("Mod4+Shift", "4", pmmac("ipc call screenshot selection"), "Screenshot a selection")
+bind("Mod4+Shift", "5", pmmac("ipc call screenshot toolbar"), "Screenshot toolbar")
+bind("Mod4+Ctrl", "e", pmmac("ipc call emoji toggle"), "Emoji and symbols")
+bind("Mod4+Ctrl+Shift", "c", pmmac("dashboard"), "Control Center")
+bind("Mod4+Ctrl", "w", pmmac("wallpaper"), "Wallpapers")
+bind("Mod4+Ctrl", "s", pmmac("session"), "Session menu")
+bind("Mod4+Alt", "l", pmmac("locker"), "Lock the screen")
+bind("Mod4+Ctrl", "a", pmmac("ipc call assistant toggle"), "Assistant")
+bind("Mod4+Ctrl", "o", pmmac("ipc call overview toggle"), "Overview")
 
 bind("", "XF86AudioRaiseVolume", pmmac("ipc call osd volumeUp"))
 bind("", "XF86AudioLowerVolume", pmmac("ipc call osd volumeDown"))
