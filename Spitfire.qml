@@ -1,8 +1,8 @@
 // The spitfire backend, with the same interface as Niri.qml. Windows come
 // from wlr-foreign-toplevel-management (Quickshell's ToplevelManager),
 // which spitfire uses to focus, minimize and close them; hiding an app
-// minimizes its windows. Everything else goes through spitfirectl, and
-// screenshots through grim and slurp.
+// minimizes its windows. Everything else goes through spitfirectl,
+// screenshots included (spitfire 0.10+; grim and slurp before that).
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -101,6 +101,19 @@ Scope {
             return
         shot.exec(["sh", "-c", `
             set -eu
+            # spitfire 0.10+ takes screenshots itself, as Niri does: it
+            # saves the PNG in the same folder, copies it, and prints
+            # {"path": ...}. Exit status 2 means this spitfire doesn't know
+            # the command yet; then grim, slurp and wl-copy do it below.
+            case "$1" in selection) what=region ;; *) what="$1" ;; esac
+            pointer=; [ "$2" = true ] && [ "$1" != window ] && pointer=--pointer
+            status=0
+            out=$(spitfirectl screenshot "$what" $pointer 2>/dev/null) || status=$?
+            if [ "$status" -ne 2 ]; then
+                [ "$status" -eq 0 ] || exit 0
+                printf '%s' "$out" | python3 -c 'import json, sys; print(json.load(sys.stdin)["path"])'
+                exit 0
+            fi
             pictures=$(xdg-user-dir PICTURES 2>/dev/null) || pictures=
             # xdg-user-dir answers $HOME when the folder isn't set.
             [ -n "$pictures" ] && [ "$pictures" != "$HOME" ] || pictures="$HOME/Pictures"

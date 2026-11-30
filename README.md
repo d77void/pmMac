@@ -29,7 +29,7 @@ To download and install from the checkout, have Git, GNU Make, Bash, curl, tar, 
 | Media controls | Any player that supports MPRIS, which most do |
 | Power modes and session actions | power-profiles-daemon and either elogind or systemd-logind |
 | Assistant | A local [Ollama](https://ollama.com) service and `curl`. `nvidia-smi`, `rocm-smi`, or `lspci` help suggest a model size. |
-| Screenshots on spitfire | `grim`, `slurp`, and `wl-clipboard` (Niri takes screenshots itself) |
+| Screenshots on spitfire | Nothing on spitfire 0.10 or newer, which takes them itself as Niri does; `grim`, `slurp`, and `wl-clipboard` on older ones |
 | Screen locking | Quickshell with PAM support and the `/etc/pam.d/amorphis` policy from [Amorphis](https://github.com/dani-77/amorphis) |
 
 ### 2. Install pmMac and the icons

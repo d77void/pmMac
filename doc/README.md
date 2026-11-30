@@ -99,7 +99,7 @@ niri msg --json event-stream
 | pmMac Files | [files.qml](../files.qml), [FilesWindow.qml](../FilesWindow.qml), [FilesSidebar.qml](../FilesSidebar.qml), [FilesToolbar.qml](../FilesToolbar.qml), [FilesView.qml](../FilesView.qml), [FilesOps.qml](../FilesOps.qml) |
 | Wayland session lock and PAM | [locker.qml](../locker.qml), [LockSurface.qml](../LockSurface.qml) |
 
-On Niri, the dock listens to Niri's event stream. When you hide an app, pmMac moves its windows to **pmMac Hidden**. The helper records their origin for the current Niri session, and restores them to their original workspaces when those still exist. On spitfire, the dock lists windows through wlr-foreign-toplevel-management, and hiding an app minimizes its windows; spitfire puts them back on their own workspaces. Screenshots on spitfire use `grim`, `slurp`, and `wl-copy`, and go to the Screenshots folder of `xdg-user-dir PICTURES`. The locker runs as a separate Quickshell instance and uses the Amorphis PAM policy.
+On Niri, the dock listens to Niri's event stream. When you hide an app, pmMac moves its windows to **pmMac Hidden**. The helper records their origin for the current Niri session, and restores them to their original workspaces when those still exist. On spitfire, the dock lists windows through wlr-foreign-toplevel-management, and hiding an app minimizes its windows; spitfire puts them back on their own workspaces. Screenshots on spitfire go through `spitfirectl screenshot` (spitfire 0.10+), or `grim`, `slurp`, and `wl-copy` on older versions, and go to the Screenshots folder of `xdg-user-dir PICTURES`. The locker runs as a separate Quickshell instance and uses the Amorphis PAM policy.
 
 ## pmMac Files (preview)
 
