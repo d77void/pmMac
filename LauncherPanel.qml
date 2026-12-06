@@ -66,6 +66,21 @@ ColumnLayout {
         return list
     }
 
+    // Worked out here rather than read from the ListView, which only knows
+    // the size of the rows it has created.
+    readonly property int sectionHeight: 26
+    readonly property int resultsHeight: {
+        let height = 0, group = ""
+        for (const result of results) {
+            if (result.group !== group) {
+                group = result.group
+                height += sectionHeight
+            }
+            height += result.kind === "calc" ? 54 : 42
+        }
+        return height
+    }
+
     spacing: 12
 
     function takeFocus(): void {
@@ -192,6 +207,11 @@ ColumnLayout {
         id: resultsView
         Layout.fillWidth: true
         Layout.fillHeight: true
+        // As tall as the results, so the panel grows and shrinks with them;
+        // it scrolls once the popup reaches its maximum height.
+        Layout.preferredHeight: launcher.resultsHeight
+        Layout.minimumHeight: 0
+        visible: launcher.results.length > 0
         clip: true
         model: launcher.results
         currentIndex: 0
@@ -202,6 +222,8 @@ ColumnLayout {
         section.delegate: Label {
             required property string section
             width: ListView.view.width
+            height: launcher.sectionHeight
+            verticalAlignment: Text.AlignBottom
             topPadding: 8
             bottomPadding: 3
             leftPadding: 10

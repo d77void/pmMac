@@ -231,6 +231,7 @@ ShellRoot {
             theme: shellTheme
             corner: shell.popup !== "launcher" && shell.popup !== "wallpaper" && shell.popup !== "emoji" && shell.popup !== "hotCorners"
             onLeft: shell.popup === "session"
+            topOffset: shell.popup === "launcher" ? Math.round((shell.screen?.height ?? 0) * 0.2) : 0
             implicitWidth: Math.max(1, Math.min(shell.screen?.width - 28 || 260,
                 shell.popup === "wallpaper" ? 706 : shell.popup === "launcher" ? 540 : shell.popup === "emoji" ? 440 : shell.popup === "assistant" ? 560
                 : shell.popup === "notifications" ? 384
@@ -239,10 +240,12 @@ ShellRoot {
             implicitHeight: {
                 // Control Center grows when Now Playing is visible.
                 const dashboard = 494 + (controlService.player ? 112 : 0)
-                const heights = { launcher: 470, dashboard, session: 290, wallpaper: 496, network: 475, bluetooth: 475,
+                const heights = { launcher: 520, dashboard, session: 290, wallpaper: 496, network: 475, bluetooth: 475,
                                   assistant: 620, notifications: 800, emoji: 520, hotCorners: 300, nightLightSchedule: 210 }
                 const defaultHeight = heights[shell.popup] ?? 200
-                const preferredHeight = shell.popup === "dashboard" || shell.popup === "nightLightSchedule"
+                // Search starts as one line and follows its results.
+                const preferredHeight = shell.popup === "launcher" ? Math.min(defaultHeight, popupSurface.bodyImplicitHeight)
+                    : shell.popup === "dashboard" || shell.popup === "nightLightSchedule"
                     ? Math.max(defaultHeight, popupSurface.bodyImplicitHeight) : defaultHeight
                 return Math.max(1, Math.min(shell.screen?.height - 60 || 200, preferredHeight))
             }
