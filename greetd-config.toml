@@ -1,0 +1,13 @@
+# greetd configuration for the pmMac login screen.
+# Copy it to /etc/greetd/config.toml, then set `user` for your distribution.
+
+[terminal]
+# The virtual terminal greetd uses. Disable any getty on it, such as
+# agetty-tty7 on Void Linux.
+vt = 7
+
+[default_session]
+command = "pmmac greeter"
+# The account greetd runs the login screen as: _greeter on Void Linux,
+# greeter on Arch Linux.
+user = "_greeter"

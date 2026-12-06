@@ -93,9 +93,11 @@ pmMac has a login screen for [greetd](https://sr.ht/~kennylevinsen/greetd/), por
 
 ```toml
 [default_session]
-user = "greeter"
 command = "pmmac greeter"
+user = "_greeter"
 ```
+
+`user` is the account greetd runs the login screen as, and its name depends on the distribution: `_greeter` on Void Linux, `greeter` on Arch Linux. A complete example is installed in `/usr/share/examples/pmmac/greetd-config.toml`; copy it to `/etc/greetd/config.toml` and set `user` and the `vt` greetd takes over.
 
 A throwaway dwl hosts it until you log in; set `PMMAC_GREETER_COMPOSITOR` to use another dwl-like compositor that takes `-s`.
 
