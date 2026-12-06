@@ -171,10 +171,15 @@ ShellRoot {
                     if (status !== FolderListModel.Ready || sessionDir.counted)
                         return
                     sessionDir.counted = true
+                    // A folder that doesn't exist lists the working
+                    // directory instead, so keep only files from this one.
+                    const prefix = sessionDir.modelData.dir + "/"
                     for (let i = 0; i < count; i++) {
                         let file = String(get(i, "filePath"))
                         if (file.startsWith("file://"))
                             file = decodeURIComponent(file.slice(7))
+                        if (!file.startsWith(prefix))
+                            continue
                         root.pendingFiles++
                         sessionFileReader.createObject(root, { path: file, sessionType: sessionDir.modelData.type })
                     }
