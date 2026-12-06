@@ -31,6 +31,7 @@ To download and install from the checkout, have Git, GNU Make, Bash, curl, tar, 
 | Assistant | A local [Ollama](https://ollama.com) service and `curl`. `nvidia-smi`, `rocm-smi`, or `lspci` help suggest a model size. |
 | Screenshots on spitfire | Nothing on spitfire 0.10 or newer, which takes them itself as Niri does; `grim`, `slurp`, and `wl-clipboard` on older ones |
 | Screen locking | Quickshell with PAM support and the `/etc/pam.d/amorphis` policy from [Amorphis](https://github.com/dani-77/amorphis) |
+| Login screen | greetd, dwl to host it, and Quickshell with greetd support |
 
 ### 2. Install pmMac and the icons
 
@@ -77,6 +78,22 @@ dofile("/usr/share/quickshell/pmmac/colours-pmMac.lua")
 ```
 
 Run `spitfirectl reload` for the look, and `pmmac run --daemonize` to start pmMac now. pmMac uses spitfire whenever the session's `XDG_CURRENT_DESKTOP` names spitfire, and Niri otherwise. Hiding an app from the Dock minimizes its windows, and the overview is spitfire's own.
+
+### Use the pmMac login screen (optional)
+
+pmMac has a login screen for [greetd](https://sr.ht/~kennylevinsen/greetd/), ported from [Utumno](https://github.com/dani-77/utumno). It lists your Wayland and X11 sessions, remembers the last user and session, and has Restart and Shut down buttons. Point greetd at it in `/etc/greetd/config.toml`:
+
+```toml
+[default_session]
+user = "greeter"
+command = "pmmac greeter"
+```
+
+A throwaway dwl hosts it until you log in; set `PMMAC_GREETER_COMPOSITOR` to use another dwl-like compositor that takes `-s`.
+
+The login screen has its own wallpaper, shipped with pmMac, because it runs before anyone logs in and can't read your home folder. To use another image, copy it to `/etc/pmmac/greeter-wallpaper` (any format Qt reads, without an extension), for example `sudo install -D -m 644 ~/Wallpaper/mountains.jpg /etc/pmmac/greeter-wallpaper`.
+
+On the login screen, Tab moves between the fields and the session, and Ctrl + Left or Right changes the session from the password field.
 
 ## Use pmMac
 

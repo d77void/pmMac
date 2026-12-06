@@ -25,8 +25,37 @@ case "${1:-run}" in
         printf '%s\n' 'pmMac Files is not installed.' >&2
         exit 1
         ;;
+    greeter)
+        # Run by greetd as its greeter user: a throwaway dwl hosts the login
+        # screen and quits with it. dwl's -s command is its own child, so
+        # $PPID is dwl, and SIGTERM is how dwl quits.
+        greeter=
+        for dir in $(printf '%s' "$XDG_CONFIG_DIRS" | tr ':' ' '); do
+            if [ -f "$dir/quickshell/pmmac/greeter.qml" ]; then
+                greeter="$dir/quickshell/pmmac/greeter.qml"
+                break
+            fi
+        done
+        [ -n "$greeter" ] || { printf '%s\n' 'pmMac greeter is not installed.' >&2; exit 1; }
+        host=${PMMAC_GREETER_COMPOSITOR:-dwl}
+        command -v "$host" >/dev/null 2>&1 || { printf 'pmmac: %s not found\n' "$host" >&2; exit 1; }
+        command -v qs >/dev/null 2>&1 || { printf '%s\n' 'pmmac: qs not found' >&2; exit 1; }
+        # greetd's environment is minimal; take the system language from
+        # the usual places so the login screen speaks it.
+        if [ -z "${LANG:-}" ]; then
+            for conf in /etc/locale.conf /etc/default/locale; do
+                if [ -r "$conf" ]; then
+                    LANG=$(sed -n 's/^LANG=["'"'"']\{0,1\}\([^"'"'"']*\).*/\1/p' "$conf" | head -n 1)
+                    [ -z "$LANG" ] || { export LANG; break; }
+                fi
+            done
+        fi
+        export XDG_SESSION_TYPE=wayland QT_QPA_PLATFORM=wayland QT_WAYLAND_DISABLE_WINDOWDECORATION=1
+        export PMMAC_GREETER_QML="$greeter"
+        exec "$host" -s 'qs --path "$PMMAC_GREETER_QML"; kill -TERM $PPID'
+        ;;
     *)
-        printf '%s\n' 'Usage: pmmac [run|launcher|launchpad|dashboard|notifications|wallpaper|session|overview|assistant|emoji|lock|files [folder]]' >&2
+        printf '%s\n' 'Usage: pmmac [run|launcher|launchpad|dashboard|notifications|wallpaper|session|overview|assistant|emoji|lock|files [folder]|greeter]' >&2
         exit 2
         ;;
 esac

@@ -38,6 +38,7 @@ install: install-icons
 		else \
 			install -d -- "$$config_dir"; \
 			install -m 644 -- $(SHELL_FILES) "$$config_dir/"; \
+			install -D -m 644 -- assets/greeter-wallpaper.jpg "$$config_dir/assets/greeter-wallpaper.jpg"; \
 			if [ ! -e "$$config_dir/Settings.qml" ]; then \
 				install -m 644 -- Settings.qml "$$config_dir/Settings.qml"; \
 			fi; \
