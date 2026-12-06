@@ -11,6 +11,15 @@ ColumnLayout {
     required property var theme
     property string confirmAction: ""
 
+    // PopupSurface calls this when the panel opens.
+    function takeFocus(): void {
+        rows.itemAt(0)?.forceActiveFocus()
+    }
+
+    function focusRow(index: int): void {
+        rows.itemAt((index + rows.count) % rows.count)?.forceActiveFocus()
+    }
+
     Label {
         text: Texts.tr("Session")
         color: panel.theme.text
@@ -20,6 +29,7 @@ ColumnLayout {
     }
 
     Repeater {
+        id: rows
         model: [
             { action: "lock", name: Texts.tr("Lock screen"), icon: "system-lock-screen" },
             { action: "suspend", name: Texts.tr("Suspend"), icon: "system-suspend" },
@@ -31,6 +41,19 @@ ColumnLayout {
         delegate: ItemDelegate {
             id: row
             required property var modelData
+            required property int index
+            focusPolicy: Qt.StrongFocus
+            Keys.onUpPressed: panel.focusRow(index - 1)
+            Keys.onDownPressed: panel.focusRow(index + 1)
+            Keys.onTabPressed: panel.focusRow(index + 1)
+            Keys.onBacktabPressed: panel.focusRow(index - 1)
+            Keys.onReturnPressed: clicked()
+            Keys.onEnterPressed: clicked()
+            // Moving on cancels a restart or shutdown waiting for confirmation.
+            onActiveFocusChanged: {
+                if (activeFocus && panel.confirmAction !== "" && panel.confirmAction !== modelData.action)
+                    panel.confirmAction = ""
+            }
             Layout.fillWidth: true
             implicitHeight: 40
             text: panel?.confirmAction === modelData.action
