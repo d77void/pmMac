@@ -3,6 +3,7 @@
 // calculation Enter copies the result.
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
@@ -81,7 +82,7 @@ ColumnLayout {
         return height
     }
 
-    spacing: 12
+    spacing: 0
 
     function takeFocus(): void {
         search.forceActiveFocus()
@@ -173,30 +174,56 @@ ColumnLayout {
         }
     }
 
-    TextField {
-        id: search
+    // One line, like Spotlight: the magnifier and the text, no box of its own.
+    RowLayout {
         Layout.fillWidth: true
-        implicitHeight: 49
-        placeholderText: Texts.tr("Search apps, files, or calculate")
-        placeholderTextColor: launcher.theme.muted
-        color: launcher.theme.text
-        font.family: launcher.theme.font
-        font.pixelSize: 18
-        focus: true
+        Layout.preferredHeight: 58
+        Layout.leftMargin: 18
+        Layout.rightMargin: 18
+        spacing: 12
 
-        background: Rectangle {
-            color: launcher.theme.raised
-            border.color: launcher.theme.outline
-            radius: 17
+        IconImage {
+            Layout.preferredWidth: 22
+            Layout.preferredHeight: 22
+            source: Quickshell.iconPath("system-search-symbolic", "edit-find")
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                brightness: 1
+                colorization: 1
+                colorizationColor: launcher.theme.muted
+            }
         }
 
-        onAccepted: launcher.run(launcher.results[resultsView.currentIndex])
-        Keys.onUpPressed: resultsView.decrementCurrentIndex()
-        Keys.onDownPressed: resultsView.incrementCurrentIndex()
+        TextField {
+            id: search
+            Layout.fillWidth: true
+            leftPadding: 0
+            rightPadding: 0
+            placeholderText: Texts.tr("Search")
+            placeholderTextColor: launcher.theme.muted
+            color: launcher.theme.text
+            font.family: launcher.theme.font
+            font.pixelSize: 22
+            focus: true
+            background: null
+
+            onAccepted: launcher.run(launcher.results[resultsView.currentIndex])
+            Keys.onUpPressed: resultsView.decrementCurrentIndex()
+            Keys.onDownPressed: resultsView.incrementCurrentIndex()
+        }
+    }
+
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.preferredHeight: 1
+        visible: noResults.visible || resultsView.visible
+        color: launcher.theme.outline
     }
 
     Label {
+        id: noResults
         Layout.fillWidth: true
+        Layout.margins: 16
         visible: launcher.query !== "" && launcher.results.length === 0 && !finder.running && !fileDelay.running
         text: Texts.tr("No results")
         color: launcher.theme.muted
@@ -209,8 +236,12 @@ ColumnLayout {
         Layout.fillHeight: true
         // As tall as the results, so the panel grows and shrinks with them;
         // it scrolls once the popup reaches its maximum height.
-        Layout.preferredHeight: launcher.resultsHeight
+        Layout.preferredHeight: launcher.resultsHeight + 16
         Layout.minimumHeight: 0
+        Layout.leftMargin: 8
+        Layout.rightMargin: 8
+        topMargin: 8
+        bottomMargin: 8
         visible: launcher.results.length > 0
         clip: true
         model: launcher.results

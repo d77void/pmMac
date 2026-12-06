@@ -32,6 +32,20 @@ ShellRoot {
         : sessionsScanned && sessions.length === 0 ? Texts.tr("No sessions found.")
         : ""
 
+    // The name to show for the user: the full name from /etc/passwd when
+    // it has one, the login name otherwise.
+    readonly property string realName: {
+        const line = passwd.text().split("\n").find(entry => entry.startsWith(userName + ":"))
+        const gecos = line ? (line.split(":")[4] ?? "").split(",")[0].trim() : ""
+        return gecos || userName
+    }
+
+    FileView {
+        id: passwd
+        path: "/etc/passwd"
+        printErrors: false
+    }
+
     // The login screen's own wallpaper; put another image at
     // /etc/pmmac/greeter-wallpaper (or set PMMAC_GREETER_WALLPAPER) to change it.
     readonly property string customWallpaper: Quickshell.env("PMMAC_GREETER_WALLPAPER") || "/etc/pmmac/greeter-wallpaper"

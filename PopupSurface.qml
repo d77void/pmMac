@@ -6,12 +6,16 @@ PanelWindow {
     id: popup
     required property var theme
     required property Component body
-    readonly property int bodyImplicitHeight: Math.ceil((bodyLoader.item?.implicitHeight ?? 0) + 2 * focusScope.anchors.margins)
+    readonly property int bodyImplicitHeight: Math.ceil((bodyLoader.item?.implicitHeight ?? 0) + 2 * popup.padding)
     property bool corner: false
     property bool onLeft: false
     // A distance from the top of the screen, for a centered popup that
     // should grow downwards instead of from its middle.
     property int topOffset: 0
+    // Search draws edge to edge and in the lighter glass of the bar.
+    property int padding: 17
+    property int paneRadius: 28
+    property real paneOpacity: theme.opacity
     signal dismissed()
 
     anchors { top: popup.corner || popup.topOffset > 0; right: popup.corner && !popup.onLeft; left: popup.corner && popup.onLeft }
@@ -35,12 +39,13 @@ PanelWindow {
         id: pane
         anchors.fill: parent
         theme: popup.theme
-        radius: 28
+        radius: popup.paneRadius
+        baseOpacity: popup.paneOpacity
 
         FocusScope {
             id: focusScope
             anchors.fill: parent
-            anchors.margins: 17
+            anchors.margins: popup.padding
             focus: true
             Loader {
                 id: bodyLoader

@@ -232,8 +232,11 @@ ShellRoot {
             corner: shell.popup !== "launcher" && shell.popup !== "wallpaper" && shell.popup !== "emoji" && shell.popup !== "hotCorners"
             onLeft: shell.popup === "session"
             topOffset: shell.popup === "launcher" ? Math.round((shell.screen?.height ?? 0) * 0.2) : 0
+            padding: shell.popup === "launcher" ? 0 : 17
+            paneRadius: shell.popup === "launcher" ? 16 : 28
+            paneOpacity: shell.popup === "launcher" ? shellTheme.barOpacity : shellTheme.opacity
             implicitWidth: Math.max(1, Math.min(shell.screen?.width - 28 || 260,
-                shell.popup === "wallpaper" ? 706 : shell.popup === "launcher" ? 540 : shell.popup === "emoji" ? 440 : shell.popup === "assistant" ? 560
+                shell.popup === "wallpaper" ? 706 : shell.popup === "launcher" ? 680 : shell.popup === "emoji" ? 440 : shell.popup === "assistant" ? 560
                 : shell.popup === "notifications" ? 384
                 : shell.popup === "hotCorners" ? 450
                 : ["dashboard", "network", "bluetooth"].includes(shell.popup) ? 390 : 326))

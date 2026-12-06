@@ -86,6 +86,7 @@ QtObject {
         "Could not update wallpaper.": "Não foi possível atualizar o fundo.",
         "Enter password": "Introduzir palavra-passe",
         "User name": "Nome de utilizador",
+        "Password": "Palavra-passe",
         "Log in": "Iniciar sessão",
         "Logging in…": "A iniciar sessão…",
         "Incorrect user name or password.": "Nome de utilizador ou palavra-passe incorretos.",
