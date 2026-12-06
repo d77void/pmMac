@@ -67,21 +67,17 @@ Rectangle {
         width: Math.min(270, parent.width - 28)
         spacing: 10
 
-        Rectangle {
+        UserAvatar {
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: 58
             Layout.preferredHeight: 58
-            radius: 29
-            color: "#b42b4946"
-            border.color: surface.theme.accent
-
-            Label {
-                anchors.centerIn: parent
-                text: surface.userName.slice(0, 1).toUpperCase()
-                color: surface.theme.text
-                font.family: surface.theme.font
-                font.pixelSize: 27
-                font.weight: Font.DemiBold
+            theme: surface.theme
+            userName: surface.userName
+            sources: {
+                const home = Quickshell.env("HOME") || ""
+                const user = Quickshell.env("USER") || ""
+                return [home + "/.face", home + "/.face.icon"]
+                    .concat(user ? ["/var/lib/AccountsService/icons/" + user] : [])
             }
         }
 

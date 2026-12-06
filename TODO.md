@@ -5,6 +5,7 @@ O que ainda falta fazer no pmMac. Tudo o que está no `main` passou nas verifica
 ## 0. Por testar no ecrã (ramo `greeter-e-afinacoes`)
 
 - [ ] **Greeter** (`pmmac greeter` no greetd): lista de sessões, último utilizador e sessão, Tab e Ctrl + ←/→, Reiniciar e Desligar, wallpaper próprio e `/etc/pmmac/greeter-wallpaper`. Trocar a imagem provisória `assets/greeter-wallpaper.jpg` por um dos nossos wallpapers.
+- [ ] **Avatar** com `pmmac avatar IMAGEM`: aparece no bloqueio (`~/.face`) e no greeter (`/var/lib/AccountsService/icons/`); sem imagem, a inicial.
 - [ ] **Menu de sessão** com setas, Tab e Enter (Reiniciar e Desligar pedem um segundo Enter).
 - [ ] **Clique fora** de um popup fecha-o, também por cima da barra e da Dock.
 - [ ] **Pesquisa** abre só com a linha de pesquisa e cresce e encolhe com os resultados.

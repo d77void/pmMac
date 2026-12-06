@@ -90,52 +90,15 @@ Rectangle {
         width: Math.min(270, parent.width - 28)
         spacing: 10
 
-        // AccountsService icon when the system has one, the initial otherwise.
-        Rectangle {
+        // The greeter can't read home folders, so only AccountsService's copy.
+        UserAvatar {
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: 72
             Layout.preferredHeight: 72
-            radius: 36
-            color: "#b42b4946"
-            border.color: surface.theme.accent
-            clip: true
-
-            Label {
-                anchors.centerIn: parent
-                visible: avatar.status !== Image.Ready
-                text: (surface.controller.userName || "?").slice(0, 1).toUpperCase()
-                color: surface.theme.text
-                font.family: surface.theme.font
-                font.pixelSize: 32
-                font.weight: Font.DemiBold
-            }
-
-            Image {
-                id: avatar
-                anchors.fill: parent
-                anchors.margins: 1
-                source: /^[a-z_][a-z0-9_.-]*\$?$/i.test(surface.controller.userName)
-                    ? "file:///var/lib/AccountsService/icons/" + surface.controller.userName : ""
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                visible: false
-            }
-
-            MultiEffect {
-                anchors.fill: avatar
-                source: avatar
-                visible: avatar.status === Image.Ready
-                maskEnabled: true
-                maskSource: avatarMask
-            }
-
-            Item {
-                id: avatarMask
-                anchors.fill: avatar
-                layer.enabled: true
-                visible: false
-                Rectangle { anchors.fill: parent; radius: width / 2 }
-            }
+            theme: surface.theme
+            userName: surface.controller.userName
+            sources: /^[a-z_][a-z0-9_.-]*\$?$/i.test(surface.controller.userName)
+                ? ["/var/lib/AccountsService/icons/" + surface.controller.userName] : []
         }
 
         TextField {

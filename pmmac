@@ -54,8 +54,25 @@ case "${1:-run}" in
         export PMMAC_GREETER_QML="$greeter"
         exec "$host" -s 'qs --path "$PMMAC_GREETER_QML"; kill -TERM $PPID'
         ;;
+    avatar)
+        # Set the picture the lock screen and the login screen show for you.
+        [ -n "${2:-}" ] && [ -r "$2" ] || { printf '%s\n' 'Usage: pmmac avatar IMAGE' >&2; exit 2; }
+        [ "$(id -u)" -ne 0 ] || { printf '%s\n' 'Run pmmac avatar as your own user; it asks for root itself.' >&2; exit 1; }
+        user=$(id -un)
+        install -m 644 -- "$2" "$HOME/.face"
+        ln -sf .face "$HOME/.face.icon"
+        if command -v doas >/dev/null 2>&1 && ! command -v sudo >/dev/null 2>&1; then
+            su=doas
+        else
+            su=sudo
+        fi
+        # The login screen can't read home folders, so it uses the copy that
+        # AccountsService-aware display managers share.
+        $su install -D -m 644 -- "$2" "/var/lib/AccountsService/icons/$user"
+        printf 'Picture set for %s.\n' "$user"
+        ;;
     *)
-        printf '%s\n' 'Usage: pmmac [run|launcher|launchpad|dashboard|notifications|wallpaper|session|overview|assistant|emoji|lock|files [folder]|greeter]' >&2
+        printf '%s\n' 'Usage: pmmac [run|launcher|launchpad|dashboard|notifications|wallpaper|session|overview|assistant|emoji|lock|files [folder]|greeter|avatar IMAGE]' >&2
         exit 2
         ;;
 esac

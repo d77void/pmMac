@@ -93,6 +93,8 @@ A throwaway dwl hosts it until you log in; set `PMMAC_GREETER_COMPOSITOR` to use
 
 The login screen has its own wallpaper, shipped with pmMac, because it runs before anyone logs in and can't read your home folder. To use another image, copy it to `/etc/pmmac/greeter-wallpaper` (any format Qt reads, without an extension), for example `sudo install -D -m 644 ~/Wallpaper/mountains.jpg /etc/pmmac/greeter-wallpaper`.
 
+To show your picture on the login and lock screens instead of your initial, run `pmmac avatar ~/Pictures/me.jpg`. It sets `~/.face` for the lock screen and, with `sudo` or `doas`, `/var/lib/AccountsService/icons/<user>` for the login screen, the places most display managers read too.
+
 On the login screen, Tab moves between the fields and the session, and Ctrl + Left or Right changes the session from the password field.
 
 ## Use pmMac
