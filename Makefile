@@ -8,6 +8,7 @@ DATA_HOME ?= $(PREFIX)/share
 PMMAC_CONFIG_DIR := $(DESTDIR)$(CONFIG_HOME)/quickshell/pmmac
 PMMAC_COMMAND := $(DESTDIR)$(BINDIR)/pmmac
 PMMAC_DESKTOP_FILE := $(DESTDIR)$(DATA_HOME)/applications/pmmac-files.desktop
+PMMAC_WALLPAPER_DIR := $(DESTDIR)$(DATA_HOME)/backgrounds/pmmac
 PMMAC_ICON_DIR := $(DESTDIR)$(DATA_HOME)/icons/WhiteSur-pmMac
 SHELL_FILES := $(filter-out Settings.qml,$(wildcard *.qml)) $(wildcard *.js) qmldir matugen.toml \
 	wallpaper.py window-state.py terminal.sh niri-pmmac.kdl colours-pmMac.kdl spitfire-pmmac.lua colours-pmMac.lua LICENSE
@@ -47,6 +48,8 @@ install: install-icons
 			install -D -m 755 -- pmmac "$(PMMAC_COMMAND)"; \
 		fi; \
 		install -D -m 644 -- pmmac-files.desktop "$(PMMAC_DESKTOP_FILE)"; \
+		install -d -- "$(PMMAC_WALLPAPER_DIR)"; \
+		install -m 644 -- wallpapers/*.jpg "$(PMMAC_WALLPAPER_DIR)/"; \
 		printf 'pmMac installed. Niri include: %s/niri-pmmac.kdl\nspitfire: dofile("%s/spitfire-pmmac.lua")\n' "$$config_dir" "$$config_dir"
 
 install-user:

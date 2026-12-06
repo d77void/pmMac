@@ -28,21 +28,11 @@ Rectangle {
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         sourceSize.height: 2160
-        visible: false
         // No custom image: use the one pmMac ships.
         onStatusChanged: {
             if (status === Image.Error && source !== surface.fallbackWallpaper)
                 source = surface.fallbackWallpaper
         }
-    }
-
-    MultiEffect {
-        anchors.fill: parent
-        source: wallpaperImage
-        visible: wallpaperImage.status === Image.Ready
-        blurEnabled: true
-        blur: 0.7
-        blurMax: 48
     }
 
     Rectangle {

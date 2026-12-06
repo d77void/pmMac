@@ -79,6 +79,14 @@ dofile("/usr/share/quickshell/pmmac/colours-pmMac.lua")
 
 Run `spitfirectl reload` for the look, and `pmmac run --daemonize` to start pmMac now. pmMac uses spitfire whenever the session's `XDG_CURRENT_DESKTOP` names spitfire, and Niri otherwise. Hiding an app from the Dock minimizes its windows, and the overview is spitfire's own.
 
+### Wallpapers
+
+pmMac comes with two wallpapers of its own, made for it with AI image generation and released under the same MIT license as the rest of pmMac: **Grande Onda** (3840×2160), a night version of a Hokusai-style wave with Mount Fuji, and **A112 Tokyo Night** (2576×1449), at the wheel of the author's own car in Tokyo. `make install` puts them in `/usr/share/backgrounds/pmmac`; copy them to your wallpaper folder (`~/Wallpaper` by default) to pick them in pmMac:
+
+```sh
+mkdir -p ~/Wallpaper && cp /usr/share/backgrounds/pmmac/*.jpg ~/Wallpaper/
+```
+
 ### Use the pmMac login screen (optional)
 
 pmMac has a login screen for [greetd](https://sr.ht/~kennylevinsen/greetd/), ported from [Utumno](https://github.com/dani-77/utumno). It lists your Wayland and X11 sessions, remembers the last user and session, and has Restart and Shut down buttons. Point greetd at it in `/etc/greetd/config.toml`:
@@ -91,7 +99,7 @@ command = "pmmac greeter"
 
 A throwaway dwl hosts it until you log in; set `PMMAC_GREETER_COMPOSITOR` to use another dwl-like compositor that takes `-s`.
 
-The login screen has its own wallpaper, shipped with pmMac, because it runs before anyone logs in and can't read your home folder. To use another image, copy it to `/etc/pmmac/greeter-wallpaper` (any format Qt reads, without an extension), for example `sudo install -D -m 644 ~/Wallpaper/mountains.jpg /etc/pmmac/greeter-wallpaper`.
+The login screen has its own wallpaper, the Grande Onda from `wallpapers/`, shipped with pmMac because it runs before anyone logs in and can't read your home folder. To use another image, copy it to `/etc/pmmac/greeter-wallpaper` (any format Qt reads, without an extension), for example `sudo install -D -m 644 ~/Wallpaper/mountains.jpg /etc/pmmac/greeter-wallpaper`.
 
 To show your picture on the login and lock screens instead of your initial, run `pmmac avatar ~/Pictures/me.jpg`. It sets `~/.face` for the lock screen and, with `sudo` or `doas`, `/var/lib/AccountsService/icons/<user>` for the login screen, the places most display managers read too.
 
