@@ -4,6 +4,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 
 ShellRoot {
     id: shell
@@ -198,6 +199,27 @@ ShellRoot {
             screen: shell.screen
             controls: controlService
             theme: shellTheme
+        }
+    }
+
+    // A click anywhere outside an open popup closes it. This sits on the
+    // Top layer, under the popup's Overlay one.
+    Loader {
+        active: !!shell.screen && shell.popup !== ""
+        sourceComponent: PanelWindow {
+            screen: shell.screen
+            anchors { top: true; bottom: true; left: true; right: true }
+            exclusionMode: ExclusionMode.Ignore
+            color: "transparent"
+            WlrLayershell.namespace: "pmmac-dismiss"
+            WlrLayershell.layer: WlrLayer.Top
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.AllButtons
+                onPressed: shell.popup = ""
+            }
         }
     }
 
