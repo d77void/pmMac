@@ -2,6 +2,13 @@
 
 O que ainda falta fazer no pmMac. Tudo o que está no `main` passou nas verificações automáticas (configuração do Niri, sintaxe dos QML, traduções e `qmldir`), mas **ainda não foi testado no ecrã**.
 
+## 0. Por testar no ecrã (ramo `greeter-e-afinacoes`)
+
+- [ ] **Greeter** (`pmmac greeter` no greetd): lista de sessões, último utilizador e sessão, Tab e Ctrl + ←/→, Reiniciar e Desligar, wallpaper próprio e `/etc/pmmac/greeter-wallpaper`. Trocar a imagem provisória `assets/greeter-wallpaper.jpg` por um dos nossos wallpapers.
+- [ ] **Menu de sessão** com setas, Tab e Enter (Reiniciar e Desligar pedem um segundo Enter).
+- [ ] **Clique fora** de um popup fecha-o, também por cima da barra e da Dock.
+- [ ] **Pesquisa** abre só com a linha de pesquisa e cresce e encolhe com os resultados.
+
 ## 1. Clique esquerdo na bandeja
 
 - [ ] Clique esquerdo nos ícones da bandeja abre a app de forma fiável. **Ainda não funciona** com o Steam.
