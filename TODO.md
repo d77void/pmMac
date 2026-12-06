@@ -2,7 +2,7 @@
 
 O que ainda falta fazer no pmMac. Tudo o que está no `main` passou nas verificações automáticas (configuração do Niri, sintaxe dos QML, traduções e `qmldir`), mas **ainda não foi testado no ecrã**.
 
-## 0. Por testar no ecrã (ramo `greeter-e-afinacoes`)
+## 0. Por testar no ecrã (novidades da 0.5.0)
 
 - [ ] **Greeter** (`pmmac greeter` no greetd): lista de sessões, último utilizador e sessão, Tab e Ctrl + ←/→, Reiniciar e Desligar, wallpaper próprio e `/etc/pmmac/greeter-wallpaper`. A imagem do greeter é já a Grande Onda, sem desfoque.
 - [ ] **Avatar** com `pmmac avatar IMAGEM`: aparece no bloqueio (`~/.face`) e no greeter (`/var/lib/AccountsService/icons/`); sem imagem, a inicial.
