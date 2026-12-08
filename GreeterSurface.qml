@@ -123,7 +123,11 @@ Rectangle {
             horizontalAlignment: TextInput.AlignHCenter
             inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
             text: surface.controller.userName
-            onTextEdited: surface.controller.userName = text.trim()
+            // Typing keeps the field open, even before a name is saved.
+            onTextEdited: {
+                surface.choosingUser = true
+                surface.controller.userName = text.trim()
+            }
             onAccepted: {
                 if (!surface.controller.userName)
                     return
@@ -296,10 +300,14 @@ Rectangle {
                 Qt.callLater(surface.placeFocus)
         }
     }
-    // The saved user arrives after the surface is shown.
+    // The saved user is read after the surface is shown: when it arrives,
+    // the name field hides and the password field takes the keyboard.
+    // Switching user stays a click on the name.
+    onAskUserChanged: Qt.callLater(placeFocus)
+    // In case the window gets the keyboard only after the first try.
     Timer {
         interval: 300
         running: surface.interactive
-        onTriggered: if (!userField.activeFocus) surface.placeFocus()
+        onTriggered: if (!userField.activeFocus && !passwordField.activeFocus) surface.placeFocus()
     }
 }
